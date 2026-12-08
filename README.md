@@ -160,10 +160,10 @@ Inside the RuneLite Configuration Panel under **Mob Check**, the following optio
 
 | Command               | Description                                                                                   |
 | :-------------------- | :-------------------------------------------------------------------------------------------- |
-| `./gradlew test`      | Runs the full unit test suite (65+ unit tests covering all bosses, overlays, and edge cases). |
+| `./gradlew test`      | Runs the full unit test suite (70 unit tests covering all bosses, overlays, and edge cases). |
 | `./gradlew build`     | Compiles the plugin classes and generates the distribution archive.                           |
 | `./gradlew shadowJar` | Builds a standalone shaded JAR including all runtime dependencies.                            |
-| `./gradlew run`       | Launches a live development RuneLite client with the Mob Check plugin pre-injected.           |
+| `./gradlew run`       | Launches a live development RuneLite client with Mob Check pre-injected and `-ea` enabled.    |
 
 ---
 
