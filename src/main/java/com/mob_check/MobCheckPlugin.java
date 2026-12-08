@@ -31,6 +31,7 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.SpotanimID;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -48,93 +49,97 @@ public class MobCheckPlugin extends Plugin
 	private static final Logger log = LoggerFactory.getLogger(MobCheckPlugin.class);
 
 	// ==========================================
-	// Projectile ID Constants
+	// Projectile ID Constants (verified via gameval.SpotanimID)
 	// ==========================================
 	public static final class ProjectileID
 	{
 		// Inferno
-		public static final int JAL_ZEK_MAGIC = 1374;
-		public static final int JAL_AKREK_MEJ_MAGIC = 1381;
-		public static final int JAL_XIL_RANGE = 1376;
-		public static final int JAL_AKREK_XIL_RANGE = 1379;
-		public static final int JAL_AK_MAGIC = 1380;
-		public static final int JAL_AK_RANGE = 1378;
-		public static final int JAL_MEJRAH_RANGE = 1382;
-		public static final int JALTOK_JAD_MAGIC = 448;
-		public static final int JALTOK_JAD_RANGE = 449;
+		public static final int TZKAL_ZUK_MAGIC = SpotanimID.INFERNO_ZUK_PROJECTILE;
+		public static final int JAL_ZEK_MAGIC = SpotanimID.INFERNO_ZEK_PROJECTILE;
+		public static final int JAL_AKREK_MEJ_MAGIC = SpotanimID.INFERNO_BABYSPLITTER_MAGE;
+		public static final int JAL_XIL_RANGE = SpotanimID.INFERNO_XIL_PROJECTILE;
+		public static final int JAL_AKREK_XIL_RANGE = SpotanimID.INFERNO_BABYSPLITTER_RANGE;
+		public static final int JAL_AK_MAGIC = SpotanimID.INFERNO_SPLITTER_MAGE;
+		public static final int JAL_AK_RANGE = SpotanimID.INFERNO_SPLITTER_RANGE;
+		public static final int JAL_MEJRAH_RANGE = SpotanimID.INFERNO_HARPIE_PROJ;
+		public static final int JALTOK_JAD_MAGIC = SpotanimID.TZHAAR_FIRE_SPIT_TRAVEL;
+		public static final int JALTOK_JAD_RANGE = SpotanimID.TZHAAR_FIRE_SPIT_FOLLOW_TRAVEL;
 
 		// Fortis Colosseum
-		public static final int SERPENT_SHAMAN_MAGIC = 2685;
-		public static final int JAVELINIC_COLOSSUS_RANGE = 2686;
-		public static final int MANTICORE_MAGIC = 2687;
-		public static final int MANTICORE_RANGE = 2688;
-		public static final int SOL_HEREDIT_MAGIC = 2689;
-		public static final int FREMENNIK_ARCHER_RANGE = 15;
-		public static final int FREMENNIK_SEER_MAGIC = 160;
+		public static final int JAVELINIC_COLOSSUS_RANGE = SpotanimID.NPC_COLOSSI_JAVELIN_01_SPEARHEAD;
+		public static final int MANTICORE_MAGIC = SpotanimID.VFX_MANTICORE_01_PROJECTILE_MAGIC_01;
+		public static final int MANTICORE_RANGE = SpotanimID.VFX_MANTICORE_01_PROJECTILE_RANGED_01;
+		public static final int MANTICORE_MELEE = SpotanimID.VFX_MANTICORE_01_PROJECTILE_MELEE_01;
+		public static final int FREMENNIK_ARCHER_RANGE = SpotanimID.RUNE_ARROW_TRAVEL;
+		public static final int FREMENNIK_SEER_MAGIC = SpotanimID.WINDWAVE_IMPACT;
 
 		// Additional Bosses
-		public static final int ZULRAH_MAGIC = 1044;
-		public static final int ZULRAH_RANGE = 1046;
-		public static final int VORKATH_MAGIC = 1481;
-		public static final int VORKATH_RANGE = 1483;
-		public static final int CERBERUS_MAGIC = 1243;
-		public static final int CERBERUS_RANGE = 1244;
-		public static final int HYDRA_MAGIC = 1663;
-		public static final int HYDRA_RANGE = 1662;
-		public static final int HUNLLEF_MAGIC = 1707;
-		public static final int HUNLLEF_RANGE = 1708;
-		public static final int DEMONIC_GORILLA_MAGIC = 1302;
-		public static final int DEMONIC_GORILLA_RANGE = 1304;
-		public static final int ZILYANA_MAGIC = 1220;
-		public static final int KRIL_MAGIC = 1211;
-		public static final int MUSPAH_MAGIC = 2329;
-		public static final int MUSPAH_RANGE = 2330;
-		public static final int TORMENTED_DEMON_MAGIC = 1885;
-		public static final int TORMENTED_DEMON_RANGE = 1884;
+		public static final int ZULRAH_MAGIC = SpotanimID.SNAKEBOSS_ORB;
+		public static final int ZULRAH_RANGE = SpotanimID.SNAKEBOSS_FIREBALL;
+		public static final int VORKATH_MAGIC = SpotanimID.VORKATH_MAGIC_TRAVEL;
+		public static final int VORKATH_RANGE = SpotanimID.VORKATH_RANGED_TRAVEL;
+		public static final int CERBERUS_MAGIC = SpotanimID.HH_HELLFIRE_BURST;
+		public static final int CERBERUS_RANGE = SpotanimID.HH_BONE_BALL_SPIN;
+		public static final int HYDRA_MAGIC = SpotanimID.HYDRABOSS_MAGIC_PROJ;
+		public static final int HYDRA_RANGE = SpotanimID.HYDRABOSS_RANGED_PROJ;
+		public static final int HUNLLEF_MAGIC = SpotanimID.CRYSTAL_HUNLLEF_MAGIC_TRAVEL;
+		public static final int HUNLLEF_MAGIC_HM = SpotanimID.CRYSTAL_HUNLLEF_MAGIC_TRAVEL_HM;
+		public static final int HUNLLEF_PRAYER = SpotanimID.CRYSTAL_HUNLLEF_PRAYER_TRAVEL;
+		public static final int HUNLLEF_PRAYER_HM = SpotanimID.CRYSTAL_HUNLLEF_PRAYER_TRAVEL_HM;
+		public static final int HUNLLEF_RANGE = SpotanimID.CRYSTAL_HUNLLEF_RANGE_TRAVEL;
+		public static final int HUNLLEF_RANGE_HM = SpotanimID.CRYSTAL_HUNLLEF_RANGE_TRAVEL_HM;
+		public static final int DEMONIC_GORILLA_MAGIC = SpotanimID.MM2_GORILLA_SPELL;
+		public static final int DEMONIC_GORILLA_RANGE = SpotanimID.MM2_GORILLA_STONE;
+		public static final int ZILYANA_MAGIC = SpotanimID.GODWARS_SARADOMIN_MAGIC_ATTACK_SPOTANIM;
+		public static final int KRIL_MAGIC = SpotanimID.GODWARS_ZAMORAK_MAGIC_ATTACK_PROJ;
+		public static final int MUSPAH_MAGIC = SpotanimID.PROJECTILE_MUSPAH_ATTACK_MAGIC_01;
+		public static final int MUSPAH_RANGE = SpotanimID.PROJECTILE_MUSPAH_ATTACK_RANGED_01;
+		public static final int TORMENTED_DEMON_MAGIC = SpotanimID.LUC2_UNDEAD_DEMON_FIREBALL_PROJ;
+		public static final int TORMENTED_DEMON_MAGIC_LARGE = SpotanimID.LUC2_UNDEAD_DEMON_FIREBALL_LARGE_PROJ;
+		public static final int TORMENTED_DEMON_RANGE = SpotanimID.LUC2_RIB_BONE_SHARD_PROJECTILE;
 
 		// Dagannoth Kings
-		public static final int DAGANNOTH_PRIME_MAGIC = 162;
-		public static final int DAGANNOTH_SUPREME_RANGE = 475;
-		public static final int DAGANNOTH_SUPREME_RANGE_2 = 476;
+		public static final int DAGANNOTH_PRIME_MAGIC = SpotanimID.WATERWAVE_TRAVEL;
+		public static final int DAGANNOTH_SUPREME_RANGE = SpotanimID.DAGANNOTH_SPINE_SPOTANIM_TRAVEL;
+		public static final int DAGANNOTH_SUPREME_RANGE_2 = SpotanimID.DAGANNOTH_SPINE_SPOTANIM_TRAVEL2;
 
 		private ProjectileID() {}
 	}
 
 	// ==========================================
-	// Animation ID Constants
+	// Animation ID Constants (verified via gameval.AnimationID)
 	// ==========================================
 	public static final class AnimationID
 	{
 		// Inferno
-		public static final int JAL_IMKOT_MELEE = 7597;
-		public static final int JAL_ZEK_MELEE = 7612;
-		public static final int JAL_XIL_MELEE = 7604;
-		public static final int JAL_AK_MELEE = 7582;
-		public static final int JALTOK_JAD_MELEE = 7590;
-		public static final int JAL_MEJRAH_MELEE = 7578;
+		public static final int JAL_IMKOT_MELEE = net.runelite.api.gameval.AnimationID.JALIMKOT_ATTACK;
+		public static final int JAL_ZEK_MELEE = net.runelite.api.gameval.AnimationID.JALAKXIL_ATTACK_MELEE;
+		public static final int JAL_XIL_MELEE = net.runelite.api.gameval.AnimationID.JALXIL_ATTACK_MELEE;
+		public static final int JAL_AK_MELEE = net.runelite.api.gameval.AnimationID.JALAK_ATTACK_MELEE;
+		public static final int JALTOK_JAD_MELEE = net.runelite.api.gameval.AnimationID.JALTOKJAD_ATTACK_MELEE;
+		public static final int JAL_MEJRAH_MELEE = net.runelite.api.gameval.AnimationID.JALMEJRAH_ATTACK;
 
 		// Fortis Colosseum
-		public static final int JAGUAR_WARRIOR_MELEE = 10871;
-		public static final int MINOTAUR_MELEE = 10872;
-		public static final int FREMENNIK_BERSERKER_MELEE = 10873;
-		public static final int SHOCKWAVE_COLOSSUS_MELEE = 10874;
-		public static final int SOL_HEREDIT_MELEE_ATTACK = 10875;
-		public static final int SOL_HEREDIT_MELEE_SWEEP = 10876;
-		public static final int SOL_HEREDIT_MELEE_SLAM = 10877;
+		public static final int JAGUAR_WARRIOR_MELEE = net.runelite.api.gameval.AnimationID.NPC_JAGUAR_RANGER_CLAWS_ATTACK;
+		public static final int MINOTAUR_MELEE = net.runelite.api.gameval.AnimationID.NPC_MINOTAUR_BOSS_ATTACK_MELEE;
+		public static final int FREMENNIK_BERSERKER_MELEE = net.runelite.api.gameval.AnimationID.NPC_FREMENNIK_WARBANDER_MELEE_HUMAN_SWORD_STAB;
+		public static final int SHOCKWAVE_COLOSSUS_MELEE = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_SHOCKWAVE_01_CLAPATTACK;
+		public static final int SOL_HEREDIT_MELEE_ATTACK = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_01_MELEE_ATTACK;
+		public static final int SOL_HEREDIT_MELEE_SWEEP = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_TRIPLEATTACK;
+		public static final int SOL_HEREDIT_MELEE_SLAM = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_TRIPLEATTACK_SHORTER;
 
 		// Additional Bosses & Slayer
-		public static final int ABYSSAL_DEMON_MELEE = 2309;
-		public static final int BLOODVELD_MELEE = 1552;
-		public static final int ZILYANA_MELEE = 6964;
-		public static final int GRAARDOR_MELEE = 7060;
-		public static final int KRIL_MELEE = 6948;
-		public static final int CERBERUS_MELEE = 4492;
-		public static final int DEMONIC_GORILLA_MELEE = 7226;
-		public static final int MUSPAH_MELEE_ATTACK = 9920;
-		public static final int MUSPAH_MELEE_SWIPE = 9922;
-		public static final int TORMENTED_DEMON_MELEE = 10922;
-		public static final int DAGANNOTH_REX_MELEE = 2853;
-		public static final int DAGANNOTH_REX_MELEE_2 = 2851;
+		public static final int ABYSSAL_DEMON_MELEE = net.runelite.api.gameval.AnimationID.ABYSSAL_ATTACK;
+		public static final int BLOODVELD_MELEE = net.runelite.api.gameval.AnimationID.BLOODVELD_ATTACK;
+		public static final int ZILYANA_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_SARADOMIN_ATTACK;
+		public static final int GRAARDOR_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_BANDOS_ATTACK;
+		public static final int KRIL_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_ZAMORAK_ATTACK;
+		public static final int CERBERUS_BITE = net.runelite.api.gameval.AnimationID.CERBERUS_BITE;
+		public static final int CERBERUS_MELEE = net.runelite.api.gameval.AnimationID.CERBERUS_FIRE_BREATH;
+		public static final int DEMONIC_GORILLA_MELEE = net.runelite.api.gameval.AnimationID.DEMONIC_GORILLA_PUNCH;
+		public static final int MUSPAH_MELEE_ATTACK = net.runelite.api.gameval.AnimationID.NPC_MUSPAH_ATTACK_MELEE_01;
+		public static final int TORMENTED_DEMON_MELEE = net.runelite.api.gameval.AnimationID.LUC2_UNDEAD_DEMON_MELEE;
+		public static final int DAGANNOTH_REX_MELEE = net.runelite.api.gameval.AnimationID.DAGANNOTH_MEGANOTH_ATTACK_MELEE;
 
 		private AnimationID() {}
 	}
@@ -368,6 +373,7 @@ public class MobCheckPlugin extends Plugin
 	// Comprehensive projectile mappings: projectile ID -> ProjectileInfo(PrayerStyle, NPC name, threatWeight)
 	private static final Map<Integer, ProjectileInfo> PROJECTILE_INFO = Map.ofEntries(
 		// === INFERNO ===
+		projEntry(ProjectileID.TZKAL_ZUK_MAGIC, PrayerStyle.MAGIC, "TzKal-Zuk", THREAT_CRITICAL),
 		projEntry(ProjectileID.JAL_ZEK_MAGIC, PrayerStyle.MAGIC, "Jal-Zek", THREAT_CRITICAL),
 		projEntry(ProjectileID.JAL_AKREK_MEJ_MAGIC, PrayerStyle.MAGIC, "Jal-AkRek-Mej", THREAT_LOW),
 		projEntry(ProjectileID.JAL_XIL_RANGE, PrayerStyle.RANGE, "Jal-Xil", THREAT_HIGH),
@@ -378,11 +384,10 @@ public class MobCheckPlugin extends Plugin
 		projEntry(ProjectileID.JALTOK_JAD_MAGIC, PrayerStyle.MAGIC, "JalTok-Jad (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.JALTOK_JAD_RANGE, PrayerStyle.RANGE, "JalTok-Jad (Range)", THREAT_CRITICAL),
 		// === FORTIS COLOSSEUM ===
-		projEntry(ProjectileID.SERPENT_SHAMAN_MAGIC, PrayerStyle.MAGIC, "Serpent Shaman", THREAT_CRITICAL),
 		projEntry(ProjectileID.JAVELINIC_COLOSSUS_RANGE, PrayerStyle.RANGE, "Javelinic Colossus", THREAT_CRITICAL),
 		projEntry(ProjectileID.MANTICORE_MAGIC, PrayerStyle.MAGIC, "Manticore (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.MANTICORE_RANGE, PrayerStyle.RANGE, "Manticore (Range)", THREAT_CRITICAL),
-		projEntry(ProjectileID.SOL_HEREDIT_MAGIC, PrayerStyle.MAGIC, "Sol Heredit", THREAT_CRITICAL),
+		projEntry(ProjectileID.MANTICORE_MELEE, PrayerStyle.MELEE, "Manticore (Melee)", THREAT_CRITICAL),
 		// Note: Fremennik Archer (15) and Seer (160) are generic engine IDs.
 		// They are only matched inside Colosseum regions — see COLOSSEUM_ONLY_PROJECTILE_INFO.
 		// === ADDITIONAL BOSSES ===
@@ -395,7 +400,11 @@ public class MobCheckPlugin extends Plugin
 		projEntry(ProjectileID.HYDRA_MAGIC, PrayerStyle.MAGIC, "Alchemical Hydra", THREAT_CRITICAL),
 		projEntry(ProjectileID.HYDRA_RANGE, PrayerStyle.RANGE, "Alchemical Hydra", THREAT_CRITICAL),
 		projEntry(ProjectileID.HUNLLEF_MAGIC, PrayerStyle.MAGIC, "Hunllef", THREAT_CRITICAL),
+		projEntry(ProjectileID.HUNLLEF_MAGIC_HM, PrayerStyle.MAGIC, "Corrupted Hunllef", THREAT_CRITICAL),
+		projEntry(ProjectileID.HUNLLEF_PRAYER, PrayerStyle.MAGIC, "Hunllef (Prayer)", THREAT_CRITICAL),
+		projEntry(ProjectileID.HUNLLEF_PRAYER_HM, PrayerStyle.MAGIC, "Corrupted Hunllef (Prayer)", THREAT_CRITICAL),
 		projEntry(ProjectileID.HUNLLEF_RANGE, PrayerStyle.RANGE, "Hunllef", THREAT_CRITICAL),
+		projEntry(ProjectileID.HUNLLEF_RANGE_HM, PrayerStyle.RANGE, "Corrupted Hunllef", THREAT_CRITICAL),
 		projEntry(ProjectileID.DEMONIC_GORILLA_MAGIC, PrayerStyle.MAGIC, "Demonic Gorilla", THREAT_CRITICAL),
 		projEntry(ProjectileID.DEMONIC_GORILLA_RANGE, PrayerStyle.RANGE, "Demonic Gorilla", THREAT_CRITICAL),
 		projEntry(ProjectileID.ZILYANA_MAGIC, PrayerStyle.MAGIC, "Commander Zilyana", THREAT_CRITICAL),
@@ -403,6 +412,7 @@ public class MobCheckPlugin extends Plugin
 		projEntry(ProjectileID.MUSPAH_MAGIC, PrayerStyle.MAGIC, "Phantom Muspah (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.MUSPAH_RANGE, PrayerStyle.RANGE, "Phantom Muspah (Range)", THREAT_CRITICAL),
 		projEntry(ProjectileID.TORMENTED_DEMON_MAGIC, PrayerStyle.MAGIC, "Tormented Demon (Magic)", THREAT_CRITICAL),
+		projEntry(ProjectileID.TORMENTED_DEMON_MAGIC_LARGE, PrayerStyle.MAGIC, "Tormented Demon (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.TORMENTED_DEMON_RANGE, PrayerStyle.RANGE, "Tormented Demon (Range)", THREAT_CRITICAL),
 		projEntry(ProjectileID.DAGANNOTH_SUPREME_RANGE, PrayerStyle.RANGE, "Dagannoth Supreme", THREAT_HIGH),
 		projEntry(ProjectileID.DAGANNOTH_SUPREME_RANGE_2, PrayerStyle.RANGE, "Dagannoth Supreme", THREAT_HIGH)
@@ -446,13 +456,12 @@ public class MobCheckPlugin extends Plugin
 		meleeEntry(AnimationID.ZILYANA_MELEE, 2, THREAT_CRITICAL),
 		meleeEntry(AnimationID.GRAARDOR_MELEE, 6, THREAT_CRITICAL),
 		meleeEntry(AnimationID.KRIL_MELEE, 6, THREAT_CRITICAL),
+		meleeEntry(AnimationID.CERBERUS_BITE, 6, THREAT_CRITICAL),
 		meleeEntry(AnimationID.CERBERUS_MELEE, 6, THREAT_CRITICAL),
 		meleeEntry(AnimationID.DEMONIC_GORILLA_MELEE, 5, THREAT_CRITICAL),
 		meleeEntry(AnimationID.MUSPAH_MELEE_ATTACK, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.MUSPAH_MELEE_SWIPE, 6, THREAT_CRITICAL),
 		meleeEntry(AnimationID.TORMENTED_DEMON_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.DAGANNOTH_REX_MELEE, 4, THREAT_HIGH),
-		meleeEntry(AnimationID.DAGANNOTH_REX_MELEE_2, 4, THREAT_HIGH)
+		meleeEntry(AnimationID.DAGANNOTH_REX_MELEE, 4, THREAT_HIGH)
 	);
 
 	private static Map.Entry<Integer, MeleeInfo> meleeEntry(int animId, int warningTicks, int threatWeight)
@@ -805,7 +814,7 @@ public class MobCheckPlugin extends Plugin
 						aliveProjectileHashes.add(projHash);
 						int initialTicks = projectileInitialTicks.computeIfAbsent(projHash, k -> ticksRemaining);
 
-						boolean isManticore = (id == ProjectileID.MANTICORE_MAGIC || id == ProjectileID.MANTICORE_RANGE);
+						boolean isManticore = (id == ProjectileID.MANTICORE_MAGIC || id == ProjectileID.MANTICORE_RANGE || id == ProjectileID.MANTICORE_MELEE);
 						attacks.add(new AttackState(
 							ticksRemaining,
 							initialTicks,

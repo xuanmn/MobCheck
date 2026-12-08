@@ -422,11 +422,11 @@ public class MobCheckPluginUnitTest
 		Player player = mock(Player.class);
 		when(client.getLocalPlayer()).thenReturn(player);
 
-		// Serpent Shaman
-		Projectile shamanProj = mock(Projectile.class);
-		when(shamanProj.getTargetActor()).thenReturn(player);
-		when(shamanProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.SERPENT_SHAMAN_MAGIC);
-		when(shamanProj.getRemainingCycles()).thenReturn(45);
+		// Manticore Magic
+		Projectile manticoreMageProj = mock(Projectile.class);
+		when(manticoreMageProj.getTargetActor()).thenReturn(player);
+		when(manticoreMageProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.MANTICORE_MAGIC);
+		when(manticoreMageProj.getRemainingCycles()).thenReturn(45);
 
 		// Javelinic Colossus
 		Projectile javelinProj = mock(Projectile.class);
@@ -434,26 +434,28 @@ public class MobCheckPluginUnitTest
 		when(javelinProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.JAVELINIC_COLOSSUS_RANGE);
 		when(javelinProj.getRemainingCycles()).thenReturn(65);
 
-		// Sol Heredit Magic
-		Projectile solProj = mock(Projectile.class);
-		when(solProj.getTargetActor()).thenReturn(player);
-		when(solProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.SOL_HEREDIT_MAGIC);
-		when(solProj.getRemainingCycles()).thenReturn(85);
+		// Manticore Melee Orb
+		Projectile manticoreMeleeProj = mock(Projectile.class);
+		when(manticoreMeleeProj.getTargetActor()).thenReturn(player);
+		when(manticoreMeleeProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.MANTICORE_MELEE);
+		when(manticoreMeleeProj.getRemainingCycles()).thenReturn(85);
 
-		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(shamanProj, javelinProj, solProj));
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(manticoreMageProj, javelinProj, manticoreMeleeProj));
 		when(client.getProjectiles()).thenReturn(deque);
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
 		assertEquals(3, attacks.size());
-		assertEquals("Serpent Shaman", attacks.get(0).npcName);
+		assertEquals("Manticore (Magic)", attacks.get(0).npcName);
 		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(0).prayerStyle);
+		assertTrue(attacks.get(0).isManticoreCombo);
 
 		assertEquals("Javelinic Colossus", attacks.get(1).npcName);
 		assertEquals(MobCheckPlugin.PrayerStyle.RANGE, attacks.get(1).prayerStyle);
 
-		assertEquals("Sol Heredit", attacks.get(2).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(2).prayerStyle);
+		assertEquals("Manticore (Melee)", attacks.get(2).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.MELEE, attacks.get(2).prayerStyle);
+		assertTrue(attacks.get(2).isManticoreCombo);
 	}
 
 	@Test
@@ -549,7 +551,7 @@ public class MobCheckPluginUnitTest
 		NPC muspah = mock(NPC.class);
 		when(muspah.getIndex()).thenReturn(701);
 		when(muspah.getName()).thenReturn("Phantom Muspah");
-		when(muspah.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.MUSPAH_MELEE_SWIPE);
+		when(muspah.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.MUSPAH_MELEE_ATTACK);
 		when(muspah.getInteracting()).thenReturn(player);
 
 		AnimationChanged anim = new AnimationChanged();
@@ -966,27 +968,31 @@ public class MobCheckPluginUnitTest
 	}
 
 	@Test
-	public void testDagannothRexMeleeVariant2()
+	public void testTzKalZukAndHunllefPrayerProjectiles()
 	{
 		Player player = mock(Player.class);
 		when(client.getLocalPlayer()).thenReturn(player);
 
-		NPC rex = mock(NPC.class);
-		when(rex.getName()).thenReturn("Dagannoth Rex");
-		when(rex.getInteracting()).thenReturn(player);
-		when(rex.getIndex()).thenReturn(102);
-		when(rex.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.DAGANNOTH_REX_MELEE_2);
+		Projectile zukProj = mock(Projectile.class);
+		when(zukProj.getTargetActor()).thenReturn(player);
+		when(zukProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.TZKAL_ZUK_MAGIC);
+		when(zukProj.getRemainingCycles()).thenReturn(60); // 2 ticks
 
-		AnimationChanged event = new AnimationChanged();
-		event.setActor(rex);
-		plugin.onAnimationChanged(event);
+		Projectile hunllefPrayer = mock(Projectile.class);
+		when(hunllefPrayer.getTargetActor()).thenReturn(player);
+		when(hunllefPrayer.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_PRAYER_HM);
+		when(hunllefPrayer.getRemainingCycles()).thenReturn(90); // 3 ticks
+
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(zukProj, hunllefPrayer));
+		when(client.getProjectiles()).thenReturn(deque);
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
-		assertEquals(1, attacks.size());
-		assertEquals(MobCheckPlugin.PrayerStyle.MELEE, attacks.get(0).prayerStyle);
-		assertEquals("Dagannoth Rex", attacks.get(0).npcName);
-		assertEquals(3, attacks.get(0).ticks);
+		assertEquals(2, attacks.size());
+		assertEquals("TzKal-Zuk", attacks.get(0).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(0).prayerStyle);
+		assertEquals("Corrupted Hunllef (Prayer)", attacks.get(1).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(1).prayerStyle);
 	}
 
 	@Test
