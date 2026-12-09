@@ -400,6 +400,17 @@ public class MobCheckPluginUnitTest
 		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, priority.get().prayerStyle);
 		assertEquals("JalTok-Jad (Magic)", priority.get().npcName);
 
+		// Jad Ranged Animation (7593 — no travel projectile in OSRS)
+		NPC jadRange = mock(NPC.class);
+		when(jadRange.getIndex()).thenReturn(901);
+		when(jadRange.getName()).thenReturn("JalTok-Jad");
+		when(jadRange.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.JALTOK_JAD_RANGE);
+		when(jadRange.getInteracting()).thenReturn(player);
+
+		AnimationChanged rangeAnim = new AnimationChanged();
+		rangeAnim.setActor(jadRange);
+		plugin.onAnimationChanged(rangeAnim);
+
 		// Jad Melee Animation
 		NPC jad = mock(NPC.class);
 		when(jad.getIndex()).thenReturn(900);
@@ -413,6 +424,7 @@ public class MobCheckPluginUnitTest
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
+		assertTrue(attacks.stream().anyMatch(a -> a.prayerStyle == MobCheckPlugin.PrayerStyle.RANGE && a.npcName.equals("JalTok-Jad")));
 		assertTrue(attacks.stream().anyMatch(a -> a.prayerStyle == MobCheckPlugin.PrayerStyle.MELEE && a.npcName.equals("JalTok-Jad")));
 	}
 
@@ -421,6 +433,7 @@ public class MobCheckPluginUnitTest
 	{
 		Player player = mock(Player.class);
 		when(client.getLocalPlayer()).thenReturn(player);
+		when(client.getMapRegions()).thenReturn(new int[]{7216}); // Colosseum region
 
 		// Manticore Magic
 		Projectile manticoreMageProj = mock(Projectile.class);
@@ -428,10 +441,10 @@ public class MobCheckPluginUnitTest
 		when(manticoreMageProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.MANTICORE_MAGIC);
 		when(manticoreMageProj.getRemainingCycles()).thenReturn(45);
 
-		// Javelinic Colossus
+		// Javelin Colossus
 		Projectile javelinProj = mock(Projectile.class);
 		when(javelinProj.getTargetActor()).thenReturn(player);
-		when(javelinProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.JAVELINIC_COLOSSUS_RANGE);
+		when(javelinProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.JAVELIN_COLOSSUS_RANGE);
 		when(javelinProj.getRemainingCycles()).thenReturn(65);
 
 		// Manticore Melee Orb
@@ -440,22 +453,38 @@ public class MobCheckPluginUnitTest
 		when(manticoreMeleeProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.MANTICORE_MELEE);
 		when(manticoreMeleeProj.getRemainingCycles()).thenReturn(85);
 
-		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(manticoreMageProj, javelinProj, manticoreMeleeProj));
+		// Serpent Shaman (Water Surge, region-gated to Colosseum)
+		Projectile shamanProj = mock(Projectile.class);
+		when(shamanProj.getTargetActor()).thenReturn(player);
+		when(shamanProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.SERPENT_SHAMAN_MAGIC);
+		when(shamanProj.getRemainingCycles()).thenReturn(110);
+
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(manticoreMageProj, javelinProj, manticoreMeleeProj, shamanProj));
 		when(client.getProjectiles()).thenReturn(deque);
+
+		// Shockwave Colossus Magic Clap animation (10903 — Magic, NOT Melee)
+		NPC shockwave = mock(NPC.class);
+		when(shockwave.getIndex()).thenReturn(401);
+		when(shockwave.getName()).thenReturn("Shockwave Colossus");
+		when(shockwave.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.SHOCKWAVE_COLOSSUS_MAGIC);
+		when(shockwave.getInteracting()).thenReturn(player);
+		AnimationChanged shockAnim = new AnimationChanged();
+		shockAnim.setActor(shockwave);
+		plugin.onAnimationChanged(shockAnim);
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
-		assertEquals(3, attacks.size());
+		assertEquals(5, attacks.size());
 		assertEquals("Manticore (Magic)", attacks.get(0).npcName);
 		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(0).prayerStyle);
 		assertTrue(attacks.get(0).isManticoreCombo);
 
-		assertEquals("Javelinic Colossus", attacks.get(1).npcName);
+		assertEquals("Javelin Colossus", attacks.get(1).npcName);
 		assertEquals(MobCheckPlugin.PrayerStyle.RANGE, attacks.get(1).prayerStyle);
 
-		assertEquals("Manticore (Melee)", attacks.get(2).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.MELEE, attacks.get(2).prayerStyle);
-		assertTrue(attacks.get(2).isManticoreCombo);
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Manticore (Melee)") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MELEE && a.isManticoreCombo));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Shockwave Colossus") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Serpent Shaman") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
 	}
 
 	@Test
@@ -710,7 +739,7 @@ public class MobCheckPluginUnitTest
 	@Test
 	public void testGenericProjectileIdsActiveInsideColosseum()
 	{
-		// #4: Projectile IDs 15 and 160 should trigger inside Colosseum regions
+		// Generic projectile IDs 15 (Archer arrow) and 1459 (Serpent Shaman Water Surge) trigger inside Colosseum
 		Player player = mock(Player.class);
 		when(client.getLocalPlayer()).thenReturn(player);
 		when(client.getMapRegions()).thenReturn(new int[]{7216}); // Colosseum region
@@ -720,21 +749,34 @@ public class MobCheckPluginUnitTest
 		when(arrowProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.FREMENNIK_ARCHER_RANGE);
 		when(arrowProj.getRemainingCycles()).thenReturn(45);
 
-		Projectile spellProj = mock(Projectile.class);
-		when(spellProj.getTargetActor()).thenReturn(player);
-		when(spellProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.FREMENNIK_SEER_MAGIC);
-		when(spellProj.getRemainingCycles()).thenReturn(60);
+		Projectile shamanProj = mock(Projectile.class);
+		when(shamanProj.getTargetActor()).thenReturn(player);
+		when(shamanProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.SERPENT_SHAMAN_MAGIC);
+		when(shamanProj.getRemainingCycles()).thenReturn(60);
 
-		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(arrowProj, spellProj));
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(arrowProj, shamanProj));
 		when(client.getProjectiles()).thenReturn(deque);
+
+		// Fremennik Warband Seer is tracked via its Magic cast animation (10853)
+		NPC seer = mock(NPC.class);
+		when(seer.getIndex()).thenReturn(402);
+		when(seer.getName()).thenReturn("Fremennik warband seer");
+		when(seer.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.FREMENNIK_SEER_MAGIC);
+		when(seer.getInteracting()).thenReturn(player);
+		AnimationChanged seerAnim = new AnimationChanged();
+		seerAnim.setActor(seer);
+		plugin.onAnimationChanged(seerAnim);
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
-		assertEquals(2, attacks.size());
-		assertEquals("Archer", attacks.get(0).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.RANGE, attacks.get(0).prayerStyle);
-		assertEquals("Seer", attacks.get(1).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(1).prayerStyle);
+		assertEquals(3, attacks.size());
+		// Serpent Shaman (2t, THREAT_CRITICAL) outranks Archer (2t, THREAT_MEDIUM) on same-tick tie; Seer is at 3t
+		assertEquals("Serpent Shaman", attacks.get(0).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(0).prayerStyle);
+		assertEquals("Archer", attacks.get(1).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.RANGE, attacks.get(1).prayerStyle);
+		assertEquals("Fremennik warband seer", attacks.get(2).npcName);
+		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(2).prayerStyle);
 	}
 
 	@Test
@@ -968,31 +1010,108 @@ public class MobCheckPluginUnitTest
 	}
 
 	@Test
-	public void testTzKalZukAndHunllefPrayerProjectiles()
+	public void testHunllefAllVariantsAndCerberusBiteAndZilyanaMagic()
 	{
 		Player player = mock(Player.class);
 		when(client.getLocalPlayer()).thenReturn(player);
 
-		Projectile zukProj = mock(Projectile.class);
-		when(zukProj.getTargetActor()).thenReturn(player);
-		when(zukProj.getId()).thenReturn(MobCheckPlugin.ProjectileID.TZKAL_ZUK_MAGIC);
-		when(zukProj.getRemainingCycles()).thenReturn(60); // 2 ticks
+		Projectile hunllefMageHm = mock(Projectile.class);
+		when(hunllefMageHm.getTargetActor()).thenReturn(player);
+		when(hunllefMageHm.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_MAGIC_HM);
+		when(hunllefMageHm.getRemainingCycles()).thenReturn(30); // 1t
 
 		Projectile hunllefPrayer = mock(Projectile.class);
 		when(hunllefPrayer.getTargetActor()).thenReturn(player);
-		when(hunllefPrayer.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_PRAYER_HM);
-		when(hunllefPrayer.getRemainingCycles()).thenReturn(90); // 3 ticks
+		when(hunllefPrayer.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_PRAYER);
+		when(hunllefPrayer.getRemainingCycles()).thenReturn(60); // 2t
 
-		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(zukProj, hunllefPrayer));
+		Projectile hunllefPrayerHm = mock(Projectile.class);
+		when(hunllefPrayerHm.getTargetActor()).thenReturn(player);
+		when(hunllefPrayerHm.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_PRAYER_HM);
+		when(hunllefPrayerHm.getRemainingCycles()).thenReturn(90); // 3t
+
+		Projectile hunllefRangeHm = mock(Projectile.class);
+		when(hunllefRangeHm.getTargetActor()).thenReturn(player);
+		when(hunllefRangeHm.getId()).thenReturn(MobCheckPlugin.ProjectileID.HUNLLEF_RANGE_HM);
+		when(hunllefRangeHm.getRemainingCycles()).thenReturn(120); // 4t
+
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(hunllefMageHm, hunllefPrayer, hunllefPrayerHm, hunllefRangeHm));
 		when(client.getProjectiles()).thenReturn(deque);
+
+		// Zilyana Magic animation (6970) and Cerberus Bite melee animation (4491)
+		NPC zilyana = mock(NPC.class);
+		when(zilyana.getIndex()).thenReturn(501);
+		when(zilyana.getName()).thenReturn("Commander Zilyana");
+		when(zilyana.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.ZILYANA_MAGIC);
+		when(zilyana.getInteracting()).thenReturn(player);
+		AnimationChanged zilAnim = new AnimationChanged();
+		zilAnim.setActor(zilyana);
+		plugin.onAnimationChanged(zilAnim);
+
+		NPC cerb = mock(NPC.class);
+		when(cerb.getIndex()).thenReturn(502);
+		when(cerb.getName()).thenReturn("Cerberus");
+		when(cerb.getAnimation()).thenReturn(MobCheckPlugin.AnimationID.CERBERUS_BITE);
+		when(cerb.getInteracting()).thenReturn(player);
+		AnimationChanged cerbAnim = new AnimationChanged();
+		cerbAnim.setActor(cerb);
+		plugin.onAnimationChanged(cerbAnim);
 
 		tickAndRefresh();
 		List<MobCheckPlugin.AttackState> attacks = plugin.getActiveAttacks();
-		assertEquals(2, attacks.size());
-		assertEquals("TzKal-Zuk", attacks.get(0).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(0).prayerStyle);
-		assertEquals("Corrupted Hunllef (Prayer)", attacks.get(1).npcName);
-		assertEquals(MobCheckPlugin.PrayerStyle.MAGIC, attacks.get(1).prayerStyle);
+		assertEquals(6, attacks.size());
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Corrupted Hunllef") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Hunllef (Prayer)") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Corrupted Hunllef (Prayer)") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Corrupted Hunllef") && a.prayerStyle == MobCheckPlugin.PrayerStyle.RANGE));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Commander Zilyana") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MAGIC));
+		assertTrue(attacks.stream().anyMatch(a -> a.npcName.equals("Cerberus") && a.prayerStyle == MobCheckPlugin.PrayerStyle.MELEE));
+	}
+
+	@Test
+	public void testVerifiedBossIdSanityAndNonPrayableExclusions()
+	{
+		// Lock in historically swapped or off-by-one OSRS projectile IDs
+		assertEquals(1046, MobCheckPlugin.ProjectileID.ZULRAH_MAGIC);
+		assertEquals(1044, MobCheckPlugin.ProjectileID.ZULRAH_RANGE);
+		assertEquals(1304, MobCheckPlugin.ProjectileID.DEMONIC_GORILLA_MAGIC);
+		assertEquals(1302, MobCheckPlugin.ProjectileID.DEMONIC_GORILLA_RANGE);
+		assertEquals(1662, MobCheckPlugin.ProjectileID.HYDRA_MAGIC);
+		assertEquals(1663, MobCheckPlugin.ProjectileID.HYDRA_RANGE);
+		assertEquals(1376, MobCheckPlugin.ProjectileID.JAL_ZEK_MAGIC);
+		assertEquals(1377, MobCheckPlugin.ProjectileID.JAL_XIL_RANGE);
+		assertEquals(1479, MobCheckPlugin.ProjectileID.VORKATH_MAGIC);
+		assertEquals(1477, MobCheckPlugin.ProjectileID.VORKATH_RANGE);
+
+		// Verify unprayable / misclassified IDs do NOT trigger prayer prompts
+		Player player = mock(Player.class);
+		when(client.getLocalPlayer()).thenReturn(player);
+
+		Projectile zukTypeless = mock(Projectile.class);
+		when(zukTypeless.getTargetActor()).thenReturn(player);
+		when(zukTypeless.getId()).thenReturn(1375); // TzKal-Zuk typeless ball
+		when(zukTypeless.getRemainingCycles()).thenReturn(60);
+
+		Projectile jadTrail = mock(Projectile.class);
+		when(jadTrail.getTargetActor()).thenReturn(player);
+		when(jadTrail.getId()).thenReturn(449); // Jad trailing Magic fireball, NOT Ranged
+		when(jadTrail.getRemainingCycles()).thenReturn(60);
+
+		net.runelite.api.Deque<Projectile> deque = createMockDeque(List.of(zukTypeless, jadTrail));
+		when(client.getProjectiles()).thenReturn(deque);
+
+		// Jal-MejRah bat attack animation (7578) must NOT register a phantom Melee attack
+		NPC bat = mock(NPC.class);
+		when(bat.getIndex()).thenReturn(601);
+		when(bat.getName()).thenReturn("Jal-MejRah");
+		when(bat.getAnimation()).thenReturn(7578);
+		when(bat.getInteracting()).thenReturn(player);
+		AnimationChanged batAnim = new AnimationChanged();
+		batAnim.setActor(bat);
+		plugin.onAnimationChanged(batAnim);
+
+		tickAndRefresh();
+		assertTrue("Typeless Zuk ball, Jad trail 449, and Bat anim 7578 must not produce attacks", plugin.getActiveAttacks().isEmpty());
 	}
 
 	@Test

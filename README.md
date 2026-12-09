@@ -57,31 +57,30 @@
 | :-------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
 | **The Inferno**       | **Jal-Ak (Blob)**               | Magic projectile, Ranged projectile, Melee bite                                                            | Proj: `1380` (M), `1378` (R)<br>Anim: `7582` (Melee)         |
 |                       | **Jal-AkRek (Mini-Blobs)**      | Magic and Ranged spit projectiles                                                                          | Proj: `1381` (M), `1379` (R)                                 |
-|                       | **Jal-MejRah (Bat)**            | Ranged projectile & attack animation                                                                       | Proj: `1382` (R)<br>Anim: `7578` (Melee)                     |
+|                       | **Jal-MejRah (Bat)**            | Ranged projectile                                                                                          | Proj: `1382` (R)                                             |
 |                       | **Jal-Xil (Ranger)**            | Ranged boulder projectile & melee punch                                                                    | Proj: `1377` (R)<br>Anim: `7604` (Melee)                     |
 |                       | **Jal-Zek (Mage)**              | Magic blast projectile & melee punch                                                                       | Proj: `1376` (M)<br>Anim: `7612` (Melee)                     |
 |                       | **Jal-ImKot (Meleer)**          | Melee dig & swing animation                                                                                | Anim: `7597` (Melee)                                         |
-|                       | **JalTok-Jad**                  | Magic fireball, Ranged boulder, Melee slam                                                                 | Proj: `448` (M), `449` (R)<br>Anim: `7590` (Melee)           |
-|                       | **TzKal-Zuk**                   | Magic ball projectile                                                                                      | Proj: `1375` (M)                                             |
+|                       | **JalTok-Jad**                  | Magic fireball/telegraph, Ranged stomp telegraph, Melee bite                                               | Proj: `448` (M)<br>Anim: `7592` (M), `7593` (R), `7590` (Melee) |
 | **Fortis Colosseum**  | **Manticore**                   | 3-hit rapid sequence (Magic, Ranged & Melee orbs)                                                          | Proj: `2681` (M), `2683` (R), `2685` (Melee)                 |
-|                       | **Javelinic Colossus**          | Heavy Ranged javelin projectile                                                                            | Proj: `2673` (R)                                             |
+|                       | **Serpent Shaman**              | Water Surge magic projectile _(Region-gated to Colosseum)_                                                 | Proj: `1459` (M)                                             |
+|                       | **Javelin Colossus**            | Heavy Ranged javelin projectiles                                                                           | Proj: `2673`, `2677`, `2678` (R)                             |
 |                       | **Jaguar Warrior**              | Fast Melee claw attack                                                                                     | Anim: `10847` (Melee)                                        |
 |                       | **Minotaur**                    | Melee club smash                                                                                           | Anim: `10843` (Melee)                                        |
-|                       | **Fremennik Warband**           | Archer projectile, Seer spell, Berserker sword _(Region-gated)_                                            | Proj: `15` (R), `160` (M)<br>Anim: `10856` (Melee)           |
-|                       | **Shockwave Colossus**          | Melee shockwave clap                                                                                       | Anim: `10903` (Melee)                                        |
-|                       | **Sol Heredit**                 | Melee attacks and triple-attack telegraphs                                                                 | Anim: `10882`, `10886`, `10887`                              |
-| **Tormented Demons**  | **Tormented Demon**             | Magic fireballs, Ranged rib-shard, Melee claw attack                                                       | Proj: `2853`, `2855` (M), `2857` (R)<br>Anim: `11392` (Melee)|
+|                       | **Fremennik Warband**           | Archer arrow _(Region-gated)_, Seer Magic cast, Berserker sword                                            | Proj: `15` (R)<br>Anim: `10853` (M), `10856` (Melee)         |
+|                       | **Shockwave Colossus**          | Magic shockwave clap                                                                                       | Anim: `10903` (M)                                            |
+| **Tormented Demons**  | **Tormented Demon**             | Magic fireball, Ranged rib-shard, Melee claw attack                                                        | Proj: `2853` (M), `2857` (R)<br>Anim: `11392` (Melee)        |
 | **Phantom Muspah**    | **Phantom Muspah**              | Magic orb, Ranged spikes, Melee swipe                                                                      | Proj: `2327` (M), `2329` (R)<br>Anim: `9920` (Melee)         |
 | **Dagannoth Kings**   | **Dagannoth Prime**             | Water Wave magic projectile _(Region-gated to DK Lair)_                                                    | Proj: `162` (M)                                              |
 |                       | **Dagannoth Supreme**           | Spine throw ranged projectiles                                                                             | Proj: `475` (R), `476` (R)                                   |
 |                       | **Dagannoth Rex**               | Melee claw swipes                                                                                          | Anim: `2853` (Melee)                                         |
-| **Additional Bosses** | **Zulrah**                      | Magic venom spit & Ranged dart projectiles                                                                 | Proj: `1044` (M), `1046` (R)                                 |
-|                       | **Vorkath**                     | Magic & Ranged dragonfire projectiles                                                                      | Proj: `1479` (M), `1477` (R)                                 |
-|                       | **Cerberus**                    | Magic fire, Ranged bone ball, Melee bite/breath                                                            | Proj: `1242` (M), `1245` (R)<br>Anim: `4491`, `4492` (Melee) |
-|                       | **Alchemical Hydra**            | Lightning Magic & Poison Ranged projectiles                                                                | Proj: `1662` (M), `1663` (R)                                 |
+| **Additional Bosses** | **Zulrah**                      | Magic fireball & Ranged orb projectiles                                                                    | Proj: `1046` (M), `1044` (R)                                 |
+|                       | **Vorkath**                     | Standard Magic & Ranged projectiles                                                                        | Proj: `1479` (M), `1477` (R)                                 |
+|                       | **Cerberus**                    | Magic hellfire, Ranged bone ball, Melee bite                                                               | Proj: `1242` (M), `1245` (R)<br>Anim: `4491` (Melee)         |
+|                       | **Alchemical Hydra**            | Standard Magic & Ranged projectiles                                                                        | Proj: `1662` (M), `1663` (R)                                 |
 |                       | **Hunllef (Gauntlet)**          | Magic, Prayer-disable & Ranged crystal projectiles (Normal & Corrupted)                                    | Proj: `1707`/`1708`/`1713`/`1714` (M), `1711`/`1712` (R)     |
-|                       | **Demonic Gorillas**            | Boulder / orb projectiles & Melee punch                                                                    | Proj: `1304` (M), `1302` (R)<br>Anim: `7226` (Melee)         |
-|                       | **God Wars Dungeon**            | Zilyana (Magic `1196`, Melee 2t `6967`), Graardor (Melee 6t `7018`), K'ril (Magic `1225`, Melee 6t `6948`) | Proj: `1196`, `1225`<br>Anim: `6967`, `7018`, `6948`         |
+|                       | **Demonic Gorillas**            | Magic orb, Ranged boulder & Melee punch                                                                    | Proj: `1304` (M), `1302` (R)<br>Anim: `7226` (Melee)         |
+|                       | **God Wars Dungeon**            | Zilyana (Magic anim `6970`, Melee 2t `6967`), Graardor (Melee 6t `7018`), K'ril (Magic `1225`, Melee 6t `6948`) | Proj: `1225`<br>Anim: `6970` (M), `6967`, `7018`, `6948`     |
 | **Slayer Monsters**   | **Abyssal Demons & Bloodvelds** | Melee attack animations                                                                                    | Anim: `1537`, `1552`                                         |
 
 ---
@@ -134,14 +133,14 @@ Inside the RuneLite Configuration Panel under **Mob Check**, the following optio
    - Projectile flight duration is converted from client engine cycles into game ticks using `(remainingCycles + 29) / 30`.
    - The initial tick count is cached on first sight keyed by `System.identityHashCode(projectile)` to drive the overhead progress arc accurately.
 6. **Region-Gated Projectile Verification**:
-   - Generic engine projectile IDs (e.g. standard arrows `15` and elemental spells `160` in the Colosseum, or Water Wave `162` in Dagannoth Kings Lair) are strictly gated by player map region (`client.getMapRegions()`) to prevent false positives across the wider game world.
-7. **Melee Attack Lifecycle**:
-   - Tracked via `AnimationChanged` keyed by `NPC.getIndex()` in a `LinkedHashMap` for deterministic iteration.
+   - Generic engine projectile IDs (e.g. standard arrows `15` and Serpent Shaman Water Surge `1459` in the Colosseum, or Water Wave `162` in Dagannoth Kings Lair) are strictly gated by player map region (`client.getMapRegions()`) to prevent false positives across the wider game world.
+7. **Animation-Tracked Attack Lifecycle**:
+   - Melee attacks and non-projectile telegraphs (such as JalTok-Jad's Ranged stomp, Shockwave Colossus's Magic clap, Fremennik Seer's Magic cast, and Zilyana's Magic attack) are tracked via `AnimationChanged` keyed by `NPC.getIndex()` in a `LinkedHashMap` for deterministic iteration.
    - Decremented on each game tick and preserved until `ticks < 0` so the $0\text{t}$ impact tick remains visible to the player during the decisive tick.
 8. **Server-Side True Tile Calculation**:
    - Calculated with `LocalPoint.fromWorld(client, npc.getWorldLocation())` rather than visual interpolated coordinates. Multi-tile NPCs are rendered via `Perspective.getCanvasTileAreaPoly(client, lp, npcSize)` using `npc.getComposition().getSize()`.
 9. **Modern `gameval` Type Safety**:
-   - Uses official constants from `net.runelite.api.gameval.InterfaceID.Prayerbook` and `net.runelite.api.gameval.SpriteID.Prayeron`, eliminating hardcoded widget child IDs and deprecated sprite references.
+   - Uses official constants from `net.runelite.api.gameval.InterfaceID.Prayerbook`, `SpriteID.Prayeron`, `SpotanimID`, and `AnimationID`, eliminating hardcoded widget child IDs and magic numbers.
 
 ---
 
@@ -160,7 +159,7 @@ Inside the RuneLite Configuration Panel under **Mob Check**, the following optio
 
 | Command               | Description                                                                                   |
 | :-------------------- | :-------------------------------------------------------------------------------------------- |
-| `./gradlew test`      | Runs the full unit test suite (70 unit tests covering all bosses, overlays, and edge cases). |
+| `./gradlew test`      | Runs the full unit test suite (71 unit tests covering all bosses, overlays, and edge cases). |
 | `./gradlew build`     | Compiles the plugin classes and generates the distribution archive.                           |
 | `./gradlew shadowJar` | Builds a standalone shaded JAR including all runtime dependencies.                            |
 | `./gradlew run`       | Launches a live development RuneLite client with Mob Check pre-injected and `-ea` enabled.    |

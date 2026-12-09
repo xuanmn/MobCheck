@@ -49,12 +49,11 @@ public class MobCheckPlugin extends Plugin
 	private static final Logger log = LoggerFactory.getLogger(MobCheckPlugin.class);
 
 	// ==========================================
-	// Projectile ID Constants (verified via gameval.SpotanimID)
+	// Projectile ID Constants (gameval.SpotanimID)
 	// ==========================================
 	public static final class ProjectileID
 	{
 		// Inferno
-		public static final int TZKAL_ZUK_MAGIC = SpotanimID.INFERNO_ZUK_PROJECTILE;
 		public static final int JAL_ZEK_MAGIC = SpotanimID.INFERNO_ZEK_PROJECTILE;
 		public static final int JAL_AKREK_MEJ_MAGIC = SpotanimID.INFERNO_BABYSPLITTER_MAGE;
 		public static final int JAL_XIL_RANGE = SpotanimID.INFERNO_XIL_PROJECTILE;
@@ -63,19 +62,20 @@ public class MobCheckPlugin extends Plugin
 		public static final int JAL_AK_RANGE = SpotanimID.INFERNO_SPLITTER_RANGE;
 		public static final int JAL_MEJRAH_RANGE = SpotanimID.INFERNO_HARPIE_PROJ;
 		public static final int JALTOK_JAD_MAGIC = SpotanimID.TZHAAR_FIRE_SPIT_TRAVEL;
-		public static final int JALTOK_JAD_RANGE = SpotanimID.TZHAAR_FIRE_SPIT_FOLLOW_TRAVEL;
 
 		// Fortis Colosseum
-		public static final int JAVELINIC_COLOSSUS_RANGE = SpotanimID.NPC_COLOSSI_JAVELIN_01_SPEARHEAD;
+		public static final int JAVELIN_COLOSSUS_RANGE = SpotanimID.NPC_COLOSSI_JAVELIN_01_SPEARHEAD;
+		public static final int JAVELIN_COLOSSUS_RANGE_SLOW = SpotanimID.NPC_COLOSSI_JAVELIN_01_SPEARHEAD_FIRE_SLOW;
+		public static final int JAVELIN_COLOSSUS_RANGE_FAST = SpotanimID.NPC_COLOSSI_JAVELIN_01_SPEARHEAD_FIRE_FAST;
 		public static final int MANTICORE_MAGIC = SpotanimID.VFX_MANTICORE_01_PROJECTILE_MAGIC_01;
 		public static final int MANTICORE_RANGE = SpotanimID.VFX_MANTICORE_01_PROJECTILE_RANGED_01;
 		public static final int MANTICORE_MELEE = SpotanimID.VFX_MANTICORE_01_PROJECTILE_MELEE_01;
+		public static final int SERPENT_SHAMAN_MAGIC = SpotanimID.WATERSURGE_TRAVEL;
 		public static final int FREMENNIK_ARCHER_RANGE = SpotanimID.RUNE_ARROW_TRAVEL;
-		public static final int FREMENNIK_SEER_MAGIC = SpotanimID.WINDWAVE_IMPACT;
 
 		// Additional Bosses
-		public static final int ZULRAH_MAGIC = SpotanimID.SNAKEBOSS_ORB;
-		public static final int ZULRAH_RANGE = SpotanimID.SNAKEBOSS_FIREBALL;
+		public static final int ZULRAH_MAGIC = SpotanimID.SNAKEBOSS_FIREBALL;
+		public static final int ZULRAH_RANGE = SpotanimID.SNAKEBOSS_ORB;
 		public static final int VORKATH_MAGIC = SpotanimID.VORKATH_MAGIC_TRAVEL;
 		public static final int VORKATH_RANGE = SpotanimID.VORKATH_RANGED_TRAVEL;
 		public static final int CERBERUS_MAGIC = SpotanimID.HH_HELLFIRE_BURST;
@@ -90,12 +90,10 @@ public class MobCheckPlugin extends Plugin
 		public static final int HUNLLEF_RANGE_HM = SpotanimID.CRYSTAL_HUNLLEF_RANGE_TRAVEL_HM;
 		public static final int DEMONIC_GORILLA_MAGIC = SpotanimID.MM2_GORILLA_SPELL;
 		public static final int DEMONIC_GORILLA_RANGE = SpotanimID.MM2_GORILLA_STONE;
-		public static final int ZILYANA_MAGIC = SpotanimID.GODWARS_SARADOMIN_MAGIC_ATTACK_SPOTANIM;
 		public static final int KRIL_MAGIC = SpotanimID.GODWARS_ZAMORAK_MAGIC_ATTACK_PROJ;
 		public static final int MUSPAH_MAGIC = SpotanimID.PROJECTILE_MUSPAH_ATTACK_MAGIC_01;
 		public static final int MUSPAH_RANGE = SpotanimID.PROJECTILE_MUSPAH_ATTACK_RANGED_01;
 		public static final int TORMENTED_DEMON_MAGIC = SpotanimID.LUC2_UNDEAD_DEMON_FIREBALL_PROJ;
-		public static final int TORMENTED_DEMON_MAGIC_LARGE = SpotanimID.LUC2_UNDEAD_DEMON_FIREBALL_LARGE_PROJ;
 		public static final int TORMENTED_DEMON_RANGE = SpotanimID.LUC2_RIB_BONE_SHARD_PROJECTILE;
 
 		// Dagannoth Kings
@@ -107,7 +105,7 @@ public class MobCheckPlugin extends Plugin
 	}
 
 	// ==========================================
-	// Animation ID Constants (verified via gameval.AnimationID)
+	// Animation ID Constants (gameval.AnimationID)
 	// ==========================================
 	public static final class AnimationID
 	{
@@ -117,25 +115,24 @@ public class MobCheckPlugin extends Plugin
 		public static final int JAL_XIL_MELEE = net.runelite.api.gameval.AnimationID.JALXIL_ATTACK_MELEE;
 		public static final int JAL_AK_MELEE = net.runelite.api.gameval.AnimationID.JALAK_ATTACK_MELEE;
 		public static final int JALTOK_JAD_MELEE = net.runelite.api.gameval.AnimationID.JALTOKJAD_ATTACK_MELEE;
-		public static final int JAL_MEJRAH_MELEE = net.runelite.api.gameval.AnimationID.JALMEJRAH_ATTACK;
+		public static final int JALTOK_JAD_MAGIC = net.runelite.api.gameval.AnimationID.JALTOKJAD_ATTACK_MAGIC;
+		public static final int JALTOK_JAD_RANGE = net.runelite.api.gameval.AnimationID.JALTOKJAD_ATTACK_RANGED;
 
 		// Fortis Colosseum
 		public static final int JAGUAR_WARRIOR_MELEE = net.runelite.api.gameval.AnimationID.NPC_JAGUAR_RANGER_CLAWS_ATTACK;
 		public static final int MINOTAUR_MELEE = net.runelite.api.gameval.AnimationID.NPC_MINOTAUR_BOSS_ATTACK_MELEE;
 		public static final int FREMENNIK_BERSERKER_MELEE = net.runelite.api.gameval.AnimationID.NPC_FREMENNIK_WARBANDER_MELEE_HUMAN_SWORD_STAB;
-		public static final int SHOCKWAVE_COLOSSUS_MELEE = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_SHOCKWAVE_01_CLAPATTACK;
-		public static final int SOL_HEREDIT_MELEE_ATTACK = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_01_MELEE_ATTACK;
-		public static final int SOL_HEREDIT_MELEE_SWEEP = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_TRIPLEATTACK;
-		public static final int SOL_HEREDIT_MELEE_SLAM = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_FINALBOSS_TRIPLEATTACK_SHORTER;
+		public static final int FREMENNIK_SEER_MAGIC = net.runelite.api.gameval.AnimationID.NPC_FREMENNIK_WARBANDER_MAGE_ZAROS_VERTICAL_CASTING_WALKMERGE;
+		public static final int SHOCKWAVE_COLOSSUS_MAGIC = net.runelite.api.gameval.AnimationID.NPC_COLOSSI_SHOCKWAVE_01_CLAPATTACK;
 
 		// Additional Bosses & Slayer
 		public static final int ABYSSAL_DEMON_MELEE = net.runelite.api.gameval.AnimationID.ABYSSAL_ATTACK;
 		public static final int BLOODVELD_MELEE = net.runelite.api.gameval.AnimationID.BLOODVELD_ATTACK;
 		public static final int ZILYANA_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_SARADOMIN_ATTACK;
+		public static final int ZILYANA_MAGIC = net.runelite.api.gameval.AnimationID.GODWARS_SARADOMIN_MAGIC_ATTACK;
 		public static final int GRAARDOR_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_BANDOS_ATTACK;
 		public static final int KRIL_MELEE = net.runelite.api.gameval.AnimationID.GODWARS_ZAMORAK_ATTACK;
 		public static final int CERBERUS_BITE = net.runelite.api.gameval.AnimationID.CERBERUS_BITE;
-		public static final int CERBERUS_MELEE = net.runelite.api.gameval.AnimationID.CERBERUS_FIRE_BREATH;
 		public static final int DEMONIC_GORILLA_MELEE = net.runelite.api.gameval.AnimationID.DEMONIC_GORILLA_PUNCH;
 		public static final int MUSPAH_MELEE_ATTACK = net.runelite.api.gameval.AnimationID.NPC_MUSPAH_ATTACK_MELEE_01;
 		public static final int TORMENTED_DEMON_MELEE = net.runelite.api.gameval.AnimationID.LUC2_UNDEAD_DEMON_MELEE;
@@ -314,15 +311,22 @@ public class MobCheckPlugin extends Plugin
 		}
 	}
 
-	public static final class MeleeInfo
+	public static final class AnimationInfo
 	{
+		private final PrayerStyle prayerStyle;
 		private final int warningTicks;
 		private final int threatWeight;
 
-		public MeleeInfo(int warningTicks, int threatWeight)
+		public AnimationInfo(PrayerStyle prayerStyle, int warningTicks, int threatWeight)
 		{
+			this.prayerStyle = prayerStyle;
 			this.warningTicks = warningTicks;
 			this.threatWeight = threatWeight;
+		}
+
+		public PrayerStyle getPrayerStyle()
+		{
+			return prayerStyle;
 		}
 
 		public int getWarningTicks()
@@ -357,7 +361,7 @@ public class MobCheckPlugin extends Plugin
 	private static final Comparator<AttackState> ATTACK_COMPARATOR = Comparator
 		.comparingInt((AttackState a) -> a.ticks)
 		.thenComparing(Comparator.comparingInt((AttackState a) -> a.threatWeight).reversed());
-	private final Map<Integer, AttackState> npcMeleeAttacks = new LinkedHashMap<>();
+	private final Map<Integer, AttackState> npcAnimationAttacks = new LinkedHashMap<>();
 	private PrayerStyle lastPriorityPrayer = null;
 
 	// #1: Cached attack list — rebuilt once per game tick
@@ -373,7 +377,6 @@ public class MobCheckPlugin extends Plugin
 	// Comprehensive projectile mappings: projectile ID -> ProjectileInfo(PrayerStyle, NPC name, threatWeight)
 	private static final Map<Integer, ProjectileInfo> PROJECTILE_INFO = Map.ofEntries(
 		// === INFERNO ===
-		projEntry(ProjectileID.TZKAL_ZUK_MAGIC, PrayerStyle.MAGIC, "TzKal-Zuk", THREAT_CRITICAL),
 		projEntry(ProjectileID.JAL_ZEK_MAGIC, PrayerStyle.MAGIC, "Jal-Zek", THREAT_CRITICAL),
 		projEntry(ProjectileID.JAL_AKREK_MEJ_MAGIC, PrayerStyle.MAGIC, "Jal-AkRek-Mej", THREAT_LOW),
 		projEntry(ProjectileID.JAL_XIL_RANGE, PrayerStyle.RANGE, "Jal-Xil", THREAT_HIGH),
@@ -382,13 +385,14 @@ public class MobCheckPlugin extends Plugin
 		projEntry(ProjectileID.JAL_AK_RANGE, PrayerStyle.RANGE, "Jal-Ak (Range)", THREAT_MEDIUM),
 		projEntry(ProjectileID.JAL_MEJRAH_RANGE, PrayerStyle.RANGE, "Jal-MejRah", THREAT_LOW),
 		projEntry(ProjectileID.JALTOK_JAD_MAGIC, PrayerStyle.MAGIC, "JalTok-Jad (Magic)", THREAT_CRITICAL),
-		projEntry(ProjectileID.JALTOK_JAD_RANGE, PrayerStyle.RANGE, "JalTok-Jad (Range)", THREAT_CRITICAL),
 		// === FORTIS COLOSSEUM ===
-		projEntry(ProjectileID.JAVELINIC_COLOSSUS_RANGE, PrayerStyle.RANGE, "Javelinic Colossus", THREAT_CRITICAL),
+		projEntry(ProjectileID.JAVELIN_COLOSSUS_RANGE, PrayerStyle.RANGE, "Javelin Colossus", THREAT_CRITICAL),
+		projEntry(ProjectileID.JAVELIN_COLOSSUS_RANGE_SLOW, PrayerStyle.RANGE, "Javelin Colossus", THREAT_CRITICAL),
+		projEntry(ProjectileID.JAVELIN_COLOSSUS_RANGE_FAST, PrayerStyle.RANGE, "Javelin Colossus", THREAT_CRITICAL),
 		projEntry(ProjectileID.MANTICORE_MAGIC, PrayerStyle.MAGIC, "Manticore (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.MANTICORE_RANGE, PrayerStyle.RANGE, "Manticore (Range)", THREAT_CRITICAL),
 		projEntry(ProjectileID.MANTICORE_MELEE, PrayerStyle.MELEE, "Manticore (Melee)", THREAT_CRITICAL),
-		// Note: Fremennik Archer (15) and Seer (160) are generic engine IDs.
+		// Note: Fremennik Archer (15) and Serpent Shaman Water Surge (1459) are generic engine IDs.
 		// They are only matched inside Colosseum regions — see COLOSSEUM_ONLY_PROJECTILE_INFO.
 		// === ADDITIONAL BOSSES ===
 		projEntry(ProjectileID.ZULRAH_MAGIC, PrayerStyle.MAGIC, "Zulrah", THREAT_CRITICAL),
@@ -407,12 +411,10 @@ public class MobCheckPlugin extends Plugin
 		projEntry(ProjectileID.HUNLLEF_RANGE_HM, PrayerStyle.RANGE, "Corrupted Hunllef", THREAT_CRITICAL),
 		projEntry(ProjectileID.DEMONIC_GORILLA_MAGIC, PrayerStyle.MAGIC, "Demonic Gorilla", THREAT_CRITICAL),
 		projEntry(ProjectileID.DEMONIC_GORILLA_RANGE, PrayerStyle.RANGE, "Demonic Gorilla", THREAT_CRITICAL),
-		projEntry(ProjectileID.ZILYANA_MAGIC, PrayerStyle.MAGIC, "Commander Zilyana", THREAT_CRITICAL),
 		projEntry(ProjectileID.KRIL_MAGIC, PrayerStyle.MAGIC, "K'ril Tsutsaroth", THREAT_CRITICAL),
 		projEntry(ProjectileID.MUSPAH_MAGIC, PrayerStyle.MAGIC, "Phantom Muspah (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.MUSPAH_RANGE, PrayerStyle.RANGE, "Phantom Muspah (Range)", THREAT_CRITICAL),
 		projEntry(ProjectileID.TORMENTED_DEMON_MAGIC, PrayerStyle.MAGIC, "Tormented Demon (Magic)", THREAT_CRITICAL),
-		projEntry(ProjectileID.TORMENTED_DEMON_MAGIC_LARGE, PrayerStyle.MAGIC, "Tormented Demon (Magic)", THREAT_CRITICAL),
 		projEntry(ProjectileID.TORMENTED_DEMON_RANGE, PrayerStyle.RANGE, "Tormented Demon (Range)", THREAT_CRITICAL),
 		projEntry(ProjectileID.DAGANNOTH_SUPREME_RANGE, PrayerStyle.RANGE, "Dagannoth Supreme", THREAT_HIGH),
 		projEntry(ProjectileID.DAGANNOTH_SUPREME_RANGE_2, PrayerStyle.RANGE, "Dagannoth Supreme", THREAT_HIGH)
@@ -426,47 +428,46 @@ public class MobCheckPlugin extends Plugin
 	// Region-gated projectile mappings (only active in specific regions)
 	private static final Map<Integer, ProjectileInfo> COLOSSEUM_ONLY_PROJECTILE_INFO = Map.of(
 		ProjectileID.FREMENNIK_ARCHER_RANGE, new ProjectileInfo(PrayerStyle.RANGE, "Archer", THREAT_MEDIUM),
-		ProjectileID.FREMENNIK_SEER_MAGIC, new ProjectileInfo(PrayerStyle.MAGIC, "Seer", THREAT_MEDIUM)
+		ProjectileID.SERPENT_SHAMAN_MAGIC, new ProjectileInfo(PrayerStyle.MAGIC, "Serpent Shaman", THREAT_CRITICAL)
 	);
 
 	private static final Map<Integer, ProjectileInfo> DAGANNOTH_KINGS_ONLY_PROJECTILE_INFO = Map.of(
 		ProjectileID.DAGANNOTH_PRIME_MAGIC, new ProjectileInfo(PrayerStyle.MAGIC, "Dagannoth Prime", THREAT_CRITICAL)
 	);
 
-	// Comprehensive animation mappings (for Melee/Instant attacks)
-	private static final Map<Integer, MeleeInfo> MELEE_ANIMATIONS = Map.ofEntries(
+	// Comprehensive animation mappings (for Melee and non-projectile telegraphed attacks)
+	private static final Map<Integer, AnimationInfo> ATTACK_ANIMATIONS = Map.ofEntries(
 		// === INFERNO ANIMATIONS ===
-		meleeEntry(AnimationID.JAL_IMKOT_MELEE, 4, THREAT_HIGH),
-		meleeEntry(AnimationID.JAL_ZEK_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.JAL_XIL_MELEE, 4, THREAT_HIGH),
-		meleeEntry(AnimationID.JAL_AK_MELEE, 4, THREAT_MEDIUM),
-		meleeEntry(AnimationID.JALTOK_JAD_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.JAL_MEJRAH_MELEE, 4, THREAT_LOW),
+		animEntry(AnimationID.JAL_IMKOT_MELEE, PrayerStyle.MELEE, 4, THREAT_HIGH),
+		animEntry(AnimationID.JAL_ZEK_MELEE, PrayerStyle.MELEE, 4, THREAT_CRITICAL),
+		animEntry(AnimationID.JAL_XIL_MELEE, PrayerStyle.MELEE, 4, THREAT_HIGH),
+		animEntry(AnimationID.JAL_AK_MELEE, PrayerStyle.MELEE, 4, THREAT_MEDIUM),
+		animEntry(AnimationID.JALTOK_JAD_MELEE, PrayerStyle.MELEE, 4, THREAT_CRITICAL),
+		animEntry(AnimationID.JALTOK_JAD_MAGIC, PrayerStyle.MAGIC, 4, THREAT_CRITICAL),
+		animEntry(AnimationID.JALTOK_JAD_RANGE, PrayerStyle.RANGE, 4, THREAT_CRITICAL),
 		// === FORTIS COLOSSEUM ANIMATIONS ===
-		meleeEntry(AnimationID.JAGUAR_WARRIOR_MELEE, 4, THREAT_HIGH),
-		meleeEntry(AnimationID.MINOTAUR_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.FREMENNIK_BERSERKER_MELEE, 4, THREAT_MEDIUM),
-		meleeEntry(AnimationID.SHOCKWAVE_COLOSSUS_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.SOL_HEREDIT_MELEE_ATTACK, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.SOL_HEREDIT_MELEE_SWEEP, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.SOL_HEREDIT_MELEE_SLAM, 4, THREAT_CRITICAL),
-		// === ADDITIONAL MELEE ANIMATIONS ===
-		meleeEntry(AnimationID.ABYSSAL_DEMON_MELEE, 4, THREAT_LOW),
-		meleeEntry(AnimationID.BLOODVELD_MELEE, 4, THREAT_LOW),
-		meleeEntry(AnimationID.ZILYANA_MELEE, 2, THREAT_CRITICAL),
-		meleeEntry(AnimationID.GRAARDOR_MELEE, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.KRIL_MELEE, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.CERBERUS_BITE, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.CERBERUS_MELEE, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.DEMONIC_GORILLA_MELEE, 5, THREAT_CRITICAL),
-		meleeEntry(AnimationID.MUSPAH_MELEE_ATTACK, 6, THREAT_CRITICAL),
-		meleeEntry(AnimationID.TORMENTED_DEMON_MELEE, 4, THREAT_CRITICAL),
-		meleeEntry(AnimationID.DAGANNOTH_REX_MELEE, 4, THREAT_HIGH)
+		animEntry(AnimationID.JAGUAR_WARRIOR_MELEE, PrayerStyle.MELEE, 4, THREAT_HIGH),
+		animEntry(AnimationID.MINOTAUR_MELEE, PrayerStyle.MELEE, 4, THREAT_CRITICAL),
+		animEntry(AnimationID.FREMENNIK_BERSERKER_MELEE, PrayerStyle.MELEE, 4, THREAT_MEDIUM),
+		animEntry(AnimationID.FREMENNIK_SEER_MAGIC, PrayerStyle.MAGIC, 4, THREAT_MEDIUM),
+		animEntry(AnimationID.SHOCKWAVE_COLOSSUS_MAGIC, PrayerStyle.MAGIC, 4, THREAT_CRITICAL),
+		// === ADDITIONAL BOSS & SLAYER ANIMATIONS ===
+		animEntry(AnimationID.ABYSSAL_DEMON_MELEE, PrayerStyle.MELEE, 4, THREAT_LOW),
+		animEntry(AnimationID.BLOODVELD_MELEE, PrayerStyle.MELEE, 4, THREAT_LOW),
+		animEntry(AnimationID.ZILYANA_MELEE, PrayerStyle.MELEE, 2, THREAT_CRITICAL),
+		animEntry(AnimationID.ZILYANA_MAGIC, PrayerStyle.MAGIC, 2, THREAT_CRITICAL),
+		animEntry(AnimationID.GRAARDOR_MELEE, PrayerStyle.MELEE, 6, THREAT_CRITICAL),
+		animEntry(AnimationID.KRIL_MELEE, PrayerStyle.MELEE, 6, THREAT_CRITICAL),
+		animEntry(AnimationID.CERBERUS_BITE, PrayerStyle.MELEE, 6, THREAT_CRITICAL),
+		animEntry(AnimationID.DEMONIC_GORILLA_MELEE, PrayerStyle.MELEE, 5, THREAT_CRITICAL),
+		animEntry(AnimationID.MUSPAH_MELEE_ATTACK, PrayerStyle.MELEE, 6, THREAT_CRITICAL),
+		animEntry(AnimationID.TORMENTED_DEMON_MELEE, PrayerStyle.MELEE, 4, THREAT_CRITICAL),
+		animEntry(AnimationID.DAGANNOTH_REX_MELEE, PrayerStyle.MELEE, 4, THREAT_HIGH)
 	);
 
-	private static Map.Entry<Integer, MeleeInfo> meleeEntry(int animId, int warningTicks, int threatWeight)
+	private static Map.Entry<Integer, AnimationInfo> animEntry(int animId, PrayerStyle prayerStyle, int warningTicks, int threatWeight)
 	{
-		return Map.entry(animId, new MeleeInfo(warningTicks, threatWeight));
+		return Map.entry(animId, new AnimationInfo(prayerStyle, warningTicks, threatWeight));
 	}
 
 	@Provides
@@ -478,7 +479,7 @@ public class MobCheckPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		npcMeleeAttacks.clear();
+		npcAnimationAttacks.clear();
 		projectileInitialTicks.clear();
 		seenProjectiles.clear();
 		aliveProjectileHashes.clear();
@@ -494,7 +495,7 @@ public class MobCheckPlugin extends Plugin
 	@Override
 	protected void shutDown()
 	{
-		npcMeleeAttacks.clear();
+		npcAnimationAttacks.clear();
 		projectileInitialTicks.clear();
 		seenProjectiles.clear();
 		aliveProjectileHashes.clear();
@@ -513,7 +514,7 @@ public class MobCheckPlugin extends Plugin
 		NPC npc = event.getNpc();
 		if (npc != null)
 		{
-			npcMeleeAttacks.remove(npc.getIndex());
+			npcAnimationAttacks.remove(npc.getIndex());
 		}
 	}
 
@@ -533,21 +534,21 @@ public class MobCheckPlugin extends Plugin
 		}
 
 		int anim = npc.getAnimation();
-		MeleeInfo meleeInfo = MELEE_ANIMATIONS.get(anim);
-		if (meleeInfo != null)
+		AnimationInfo animInfo = ATTACK_ANIMATIONS.get(anim);
+		if (animInfo != null)
 		{
-			int warningTicks = meleeInfo.getWarningTicks();
+			int warningTicks = animInfo.getWarningTicks();
 			String name = npc.getName() != null ? npc.getName() : "Enemy";
-			npcMeleeAttacks.put(npc.getIndex(), new AttackState(
+			npcAnimationAttacks.put(npc.getIndex(), new AttackState(
 				warningTicks,
 				warningTicks,
-				PrayerStyle.MELEE,
+				animInfo.getPrayerStyle(),
 				name,
 				npc,
 				false,
-				meleeInfo.getThreatWeight()
+				animInfo.getThreatWeight()
 			));
-			log.debug("Melee attack registered: {} (anim={}, ticks={})", name, anim, warningTicks);
+			log.debug("Attack animation registered: {} (style={}, anim={}, ticks={})", name, animInfo.getPrayerStyle(), anim, warningTicks);
 		}
 	}
 
@@ -557,7 +558,7 @@ public class MobCheckPlugin extends Plugin
 		GameState state = event.getGameState();
 		if (state == GameState.LOGGING_IN || state == GameState.HOPPING || state == GameState.LOGIN_SCREEN)
 		{
-			npcMeleeAttacks.clear();
+			npcAnimationAttacks.clear();
 			projectileInitialTicks.clear();
 			seenProjectiles.clear();
 			aliveProjectileHashes.clear();
@@ -569,9 +570,9 @@ public class MobCheckPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		// #3: Countdown active melee attacks — remove if NPC died or when ticks go below 0
+		// #3: Countdown active animation-tracked attacks — remove if NPC died or when ticks go below 0
 		// so the warning stays visible at 0t (the impact tick)
-		npcMeleeAttacks.entrySet().removeIf(entry -> {
+		npcAnimationAttacks.entrySet().removeIf(entry -> {
 			AttackState attack = entry.getValue();
 			if (attack.sourceNpc != null && attack.sourceNpc.isDead())
 			{
@@ -832,12 +833,12 @@ public class MobCheckPlugin extends Plugin
 		// #2: Prune stale entries from the initialTicks cache
 		projectileInitialTicks.keySet().retainAll(aliveProjectileHashes);
 
-		// Gather active melee animation threats (skip dead NPCs)
-		for (AttackState meleeAttack : npcMeleeAttacks.values())
+		// Gather active animation-tracked threats (skip dead NPCs)
+		for (AttackState animAttack : npcAnimationAttacks.values())
 		{
-			if (meleeAttack.sourceNpc == null || !meleeAttack.sourceNpc.isDead())
+			if (animAttack.sourceNpc == null || !animAttack.sourceNpc.isDead())
 			{
-				attacks.add(meleeAttack);
+				attacks.add(animAttack);
 			}
 		}
 

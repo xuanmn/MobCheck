@@ -182,12 +182,15 @@ public class MobCheckOverlayTest
 	@Test
 	public void testMidLoopExceptionStillClearsRenderedAttacks() throws Exception
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
-		when(plugin.getActiveAttacks()).thenReturn(List.of(state));
+		MobCheckPlugin.AttackState first = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState second = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		when(plugin.getActiveAttacks()).thenReturn(List.of(first, second));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
 		when(spriteManager.getSprite(anyInt(), eq(0))).thenReturn(sprite);
-		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenThrow(new IllegalStateException("simulated failure"));
+		// Let iteration 0 populate renderedAttacks[0], then throw on iteration 1
+		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(true);
+		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.RANGE)).thenThrow(new IllegalStateException("simulated failure"));
 
 		try
 		{

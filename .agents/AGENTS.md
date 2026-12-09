@@ -10,9 +10,9 @@
    - Overlays (`MobCheckOverlay`, `MobCheckHudOverlay`, `MobCheckPrayerWidgetOverlay`, `MobCheckWorldOverlay`) must only read from `getActiveAttacks()` / `getPriorityAttack()` to avoid mid-frame drift.
 2. **Projectile Tracking & Initial Ticks**:
    - `projectileInitialTicks` caches the first observed tick count keyed by `System.identityHashCode(projectile)` to drive the visual progress ring. Prune stale keys on each tick.
-   - Generic projectiles (e.g. arrows `15`, spells `160`) must be region-gated to prevent false positives across the game.
-3. **Melee Attacks**:
-   - Tracked in `npcMeleeAttacks` keyed by `NPC.getIndex()`.
+   - Generic projectiles (e.g. arrows `15`, Water Surge `1459`, Water Wave `162`) must be region-gated to prevent false positives across the game.
+3. **Animation-Tracked Attacks**:
+   - Tracked in `npcAnimationAttacks` keyed by `NPC.getIndex()` (supporting Melee and non-projectile Magic/Ranged telegraphs).
    - Decremented in `onGameTick()` and kept visible until `ticks < 0` so the `0t` impact tick remains visible to the player.
 4. **World Highlights & True Tile**:
    - Server-side true tiles must be calculated using `LocalPoint.fromWorld(client, npc.getWorldLocation())`.
