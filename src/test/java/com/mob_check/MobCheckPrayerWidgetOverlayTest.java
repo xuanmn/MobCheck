@@ -90,10 +90,15 @@ public class MobCheckPrayerWidgetOverlayTest
 		assertNull(overlay.render(graphics));
 	}
 
+	private static MobCheckPlugin.AttackState attack(int ticks, MobCheckPlugin.PrayerStyle style, String npcName)
+	{
+		return new MobCheckPlugin.AttackState(ticks, ticks, style, npcName, null, false, MobCheckPlugin.THREAT_MEDIUM);
+	}
+
 	@Test
 	public void testRenderWidgetHighlightProtectedAndRestoresGraphicsState()
 	{
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState attack = attack(2, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(attack));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(true);
 
@@ -116,7 +121,7 @@ public class MobCheckPrayerWidgetOverlayTest
 	@Test
 	public void testRenderWidgetHighlightWrongPrayerAt1Tick()
 	{
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		MobCheckPlugin.AttackState attack = attack(1, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(attack));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.RANGE)).thenReturn(false);
 
@@ -135,7 +140,7 @@ public class MobCheckPrayerWidgetOverlayTest
 	@Test
 	public void testRenderHiddenWidgetReturnsNull()
 	{
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState attack = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(attack));
 
 		Widget widget = mock(Widget.class);
@@ -151,7 +156,7 @@ public class MobCheckPrayerWidgetOverlayTest
 		when(config.highlightPrayerWidget()).thenReturn(false);
 		when(config.showWidgetTicks()).thenReturn(true);
 
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState attack = attack(2, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(attack));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(true);
 

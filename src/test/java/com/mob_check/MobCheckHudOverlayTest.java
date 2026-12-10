@@ -86,10 +86,15 @@ public class MobCheckHudOverlayTest
 		assertNull(hudOverlay.render(graphics));
 	}
 
+	private static MobCheckPlugin.AttackState attack(int ticks, MobCheckPlugin.PrayerStyle style, String npcName)
+	{
+		return new MobCheckPlugin.AttackState(ticks, ticks, style, npcName, null, false, MobCheckPlugin.THREAT_MEDIUM);
+	}
+
 	@Test
 	public void testRenderOverheadAndRestoresGraphicsState()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState state = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(state));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(true);
 
@@ -113,7 +118,7 @@ public class MobCheckHudOverlayTest
 	@Test
 	public void testRenderDangerFlashWhenUnprotectedRestoresStroke()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState state = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(state));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(false);
 		when(config.flashScreenOnWrongPrayer()).thenReturn(true);
@@ -130,7 +135,7 @@ public class MobCheckHudOverlayTest
 	@Test
 	public void testRenderProgressRingWhenEnabled()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		MobCheckPlugin.AttackState state = attack(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
 		when(plugin.getPriorityAttack()).thenReturn(Optional.of(state));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.RANGE)).thenReturn(true);
 		when(config.showTickProgressRing()).thenReturn(true);

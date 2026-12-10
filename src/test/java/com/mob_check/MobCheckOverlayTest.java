@@ -87,10 +87,15 @@ public class MobCheckOverlayTest
 		assertNull(overlay.render(graphics));
 	}
 
+	private static MobCheckPlugin.AttackState attack(int ticks, MobCheckPlugin.PrayerStyle style, String npcName)
+	{
+		return new MobCheckPlugin.AttackState(ticks, ticks, style, npcName, null, false, MobCheckPlugin.THREAT_MEDIUM);
+	}
+
 	@Test
 	public void testHoveringInfoBoxSubmitsTooltipToTooltipManager()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState state = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(state));
 		when(plugin.isPrayerProtected(MobCheckPlugin.PrayerStyle.MAGIC)).thenReturn(true);
 
@@ -109,7 +114,7 @@ public class MobCheckOverlayTest
 	@Test
 	public void testUnhoveredInfoBoxDoesNotSubmitTooltip()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState state = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(state));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -125,7 +130,7 @@ public class MobCheckOverlayTest
 	@Test
 	public void testHoveringInfoBoxWithNullOrEmptyNpcNameFallsBackToStyleDisplayName()
 	{
-		MobCheckPlugin.AttackState nullNameState = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, null);
+		MobCheckPlugin.AttackState nullNameState = attack(2, MobCheckPlugin.PrayerStyle.RANGE, null);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(nullNameState));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -137,7 +142,7 @@ public class MobCheckOverlayTest
 		assertNotNull(overlay.render(graphics));
 		verify(tooltipManager, times(1)).add(new Tooltip("Pray Range"));
 
-		MobCheckPlugin.AttackState emptyNameState = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.MELEE, "");
+		MobCheckPlugin.AttackState emptyNameState = attack(2, MobCheckPlugin.PrayerStyle.MELEE, "");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(emptyNameState));
 
 		assertNotNull(overlay.render(graphics));
@@ -147,8 +152,8 @@ public class MobCheckOverlayTest
 	@Test
 	public void testHoveringSecondInfoBoxSubmitsSecondAttackTooltip()
 	{
-		MobCheckPlugin.AttackState first = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
-		MobCheckPlugin.AttackState second = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		MobCheckPlugin.AttackState first = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState second = attack(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(first, second));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -166,7 +171,7 @@ public class MobCheckOverlayTest
 	@Test
 	public void testNullOverlayBoundsSkipsTooltipWithoutThrowing()
 	{
-		MobCheckPlugin.AttackState state = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState state = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(state));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -182,8 +187,8 @@ public class MobCheckOverlayTest
 	@Test
 	public void testMidLoopExceptionStillClearsRenderedAttacks() throws Exception
 	{
-		MobCheckPlugin.AttackState first = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
-		MobCheckPlugin.AttackState second = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		MobCheckPlugin.AttackState first = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek");
+		MobCheckPlugin.AttackState second = attack(2, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
 		when(plugin.getActiveAttacks()).thenReturn(List.of(first, second));
 
 		BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -213,12 +218,12 @@ public class MobCheckOverlayTest
 	@Test
 	public void testInfoBoxCappedAtFourAttacks()
 	{
-		MobCheckPlugin.AttackState a1 = new MobCheckPlugin.AttackState(1, MobCheckPlugin.PrayerStyle.MAGIC, "Mob 1");
-		MobCheckPlugin.AttackState a2 = new MobCheckPlugin.AttackState(2, MobCheckPlugin.PrayerStyle.RANGE, "Mob 2");
-		MobCheckPlugin.AttackState a3 = new MobCheckPlugin.AttackState(3, MobCheckPlugin.PrayerStyle.MELEE, "Mob 3");
-		MobCheckPlugin.AttackState a4 = new MobCheckPlugin.AttackState(4, MobCheckPlugin.PrayerStyle.MAGIC, "Mob 4");
-		MobCheckPlugin.AttackState a5 = new MobCheckPlugin.AttackState(5, MobCheckPlugin.PrayerStyle.RANGE, "Mob 5");
-		MobCheckPlugin.AttackState a6 = new MobCheckPlugin.AttackState(6, MobCheckPlugin.PrayerStyle.MELEE, "Mob 6");
+		MobCheckPlugin.AttackState a1 = attack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Mob 1");
+		MobCheckPlugin.AttackState a2 = attack(2, MobCheckPlugin.PrayerStyle.RANGE, "Mob 2");
+		MobCheckPlugin.AttackState a3 = attack(3, MobCheckPlugin.PrayerStyle.MELEE, "Mob 3");
+		MobCheckPlugin.AttackState a4 = attack(4, MobCheckPlugin.PrayerStyle.MAGIC, "Mob 4");
+		MobCheckPlugin.AttackState a5 = attack(5, MobCheckPlugin.PrayerStyle.RANGE, "Mob 5");
+		MobCheckPlugin.AttackState a6 = attack(6, MobCheckPlugin.PrayerStyle.MELEE, "Mob 6");
 
 		when(plugin.getActiveAttacks()).thenReturn(List.of(a1, a2, a3, a4, a5, a6));
 
@@ -240,7 +245,8 @@ public class MobCheckOverlayTest
 			MobCheckPlugin.PrayerStyle.MAGIC,
 			"Manticore (Magic)",
 			null,
-			true);
+			true,
+			MobCheckPlugin.THREAT_CRITICAL);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(manticoreAttack));
 		when(config.showComboSequence()).thenReturn(true);
 

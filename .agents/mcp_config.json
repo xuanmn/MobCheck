@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "runelite-osrs-docs": {
-      "command": "runelite-osrs-docs-mcp",
-      "args": []
-    }
-  }
-}

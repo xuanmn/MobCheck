@@ -9,7 +9,7 @@
    - The attack list is rebuilt once per tick in `onGameTick()` via `buildActiveAttacks()` and cached in `cachedAttacks`.
    - Overlays (`MobCheckOverlay`, `MobCheckHudOverlay`, `MobCheckPrayerWidgetOverlay`, `MobCheckWorldOverlay`) must only read from `getActiveAttacks()` / `getPriorityAttack()` to avoid mid-frame drift.
 2. **Projectile Tracking & Initial Ticks**:
-   - `projectileInitialTicks` caches the first observed tick count keyed by `System.identityHashCode(projectile)` to drive the visual progress ring. Prune stale keys on each tick.
+   - `projectileInitialTicks` (`IdentityHashMap<Projectile, Integer>`) caches the first observed tick count keyed by `Projectile` reference identity to drive the visual progress ring. Prune stale keys on each tick via `seenProjectiles`.
    - Generic projectiles (e.g. arrows `15`, Water Surge `1459`, Water Wave `162`) must be region-gated to prevent false positives across the game.
 3. **Animation-Tracked Attacks**:
    - Tracked in `npcAnimationAttacks` keyed by `NPC.getIndex()` (supporting Melee and non-projectile Magic/Ranged telegraphs).

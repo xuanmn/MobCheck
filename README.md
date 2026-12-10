@@ -131,7 +131,7 @@ Inside the RuneLite Configuration Panel under **Mob Check**, the following optio
    - Tooltips are rendered without allocations on unhovered frames, preserving 60–144 FPS render loop performance.
 5. **Deterministic Projectile Cycle Conversion**:
    - Projectile flight duration is converted from client engine cycles into game ticks using `(remainingCycles + 29) / 30`.
-   - The initial tick count is cached on first sight keyed by `System.identityHashCode(projectile)` to drive the overhead progress arc accurately.
+   - The initial tick count is cached on first sight in an `IdentityHashMap<Projectile, Integer>` to drive the overhead progress arc accurately without hash collisions or integer boxing.
 6. **Region-Gated Projectile Verification**:
    - Generic engine projectile IDs (e.g. standard arrows `15` and Serpent Shaman Water Surge `1459` in the Colosseum, or Water Wave `162` in Dagannoth Kings Lair) are strictly gated by player map region (`client.getMapRegions()`) to prevent false positives across the wider game world.
 7. **Animation-Tracked Attack Lifecycle**:

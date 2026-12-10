@@ -104,7 +104,7 @@ public class MobCheckOverlay extends Overlay
 				{
 					break;
 				}
-				BufferedImage sprite = getPrayerSprite(attack.prayerStyle);
+				BufferedImage sprite = MobCheckPlugin.PrayerStyle.getSprite(spriteManager, attack.prayerStyle);
 				if (sprite != null)
 				{
 					InfoBoxComponent infoBox = reusableInfoBoxes[count];
@@ -187,14 +187,5 @@ public class MobCheckOverlay extends Overlay
 			return attack.npcName + " - " + attack.getStyleDisplayName();
 		}
 		return attack.getStyleDisplayName();
-	}
-
-	private BufferedImage getPrayerSprite(MobCheckPlugin.PrayerStyle style)
-	{
-		if (style == null)
-		{
-			return null;
-		}
-		return spriteManager.getSprite(style.getSpriteId(), 0);
 	}
 }

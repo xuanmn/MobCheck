@@ -1,16 +1,17 @@
 package com.mob_check;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 
 import javax.inject.Inject;
 
@@ -35,6 +36,7 @@ import net.runelite.api.gameval.SpotanimID;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
@@ -173,9 +175,9 @@ public class MobCheckPlugin extends Plugin
 
 	public enum PrayerStyle
 	{
-		MAGIC("Pray Magic", Prayer.PROTECT_FROM_MAGIC, SpriteID.Prayeron.PROTECT_FROM_MAGIC, InterfaceID.Prayerbook.PRAYER17, new Color(0, 200, 255), new Color(0, 200, 255, 35), new Color(0, 200, 255, 25)),
-		RANGE("Pray Range", Prayer.PROTECT_FROM_MISSILES, SpriteID.Prayeron.PROTECT_FROM_MISSILES, InterfaceID.Prayerbook.PRAYER18, new Color(0, 255, 100), new Color(0, 255, 100, 35), new Color(0, 255, 100, 25)),
-		MELEE("Pray Melee", Prayer.PROTECT_FROM_MELEE, SpriteID.Prayeron.PROTECT_FROM_MELEE, InterfaceID.Prayerbook.PRAYER19, new Color(255, 110, 0), new Color(255, 110, 0, 35), new Color(255, 110, 0, 25));
+		MAGIC("Pray Magic", Prayer.PROTECT_FROM_MAGIC, SpriteID.Prayeron.PROTECT_FROM_MAGIC, InterfaceID.Prayerbook.PRAYER17, new Color(0, 200, 255), new Color(0, 200, 255, 35), new Color(0, 200, 255, 25), MobCheckConfig::magicSoundId),
+		RANGE("Pray Range", Prayer.PROTECT_FROM_MISSILES, SpriteID.Prayeron.PROTECT_FROM_MISSILES, InterfaceID.Prayerbook.PRAYER18, new Color(0, 255, 100), new Color(0, 255, 100, 35), new Color(0, 255, 100, 25), MobCheckConfig::rangeSoundId),
+		MELEE("Pray Melee", Prayer.PROTECT_FROM_MELEE, SpriteID.Prayeron.PROTECT_FROM_MELEE, InterfaceID.Prayerbook.PRAYER19, new Color(255, 110, 0), new Color(255, 110, 0, 35), new Color(255, 110, 0, 25), MobCheckConfig::meleeSoundId);
 
 		private final String displayName;
 		private final Prayer prayer;
@@ -184,8 +186,9 @@ public class MobCheckPlugin extends Plugin
 		private final Color color;
 		private final Color tileFillColor;
 		private final Color hullFillColor;
+		private final ToIntFunction<MobCheckConfig> soundIdExtractor;
 
-		PrayerStyle(String displayName, Prayer prayer, int spriteId, int componentId, Color color, Color tileFillColor, Color hullFillColor)
+		PrayerStyle(String displayName, Prayer prayer, int spriteId, int componentId, Color color, Color tileFillColor, Color hullFillColor, ToIntFunction<MobCheckConfig> soundIdExtractor)
 		{
 			this.displayName = displayName;
 			this.prayer = prayer;
@@ -194,6 +197,7 @@ public class MobCheckPlugin extends Plugin
 			this.color = color;
 			this.tileFillColor = tileFillColor;
 			this.hullFillColor = hullFillColor;
+			this.soundIdExtractor = soundIdExtractor;
 		}
 
 		public String getDisplayName()
@@ -204,11 +208,6 @@ public class MobCheckPlugin extends Plugin
 		public Prayer getPrayer()
 		{
 			return prayer;
-		}
-
-		public int getSpriteId()
-		{
-			return spriteId;
 		}
 
 		public int getComponentId()
@@ -230,6 +229,20 @@ public class MobCheckPlugin extends Plugin
 		{
 			return hullFillColor;
 		}
+
+		public int getSoundId(MobCheckConfig config)
+		{
+			return soundIdExtractor.applyAsInt(config);
+		}
+
+		public static BufferedImage getSprite(SpriteManager spriteManager, PrayerStyle style)
+		{
+			if (spriteManager == null || style == null)
+			{
+				return null;
+			}
+			return spriteManager.getSprite(style.spriteId, 0);
+		}
 	}
 
 	public static final int THREAT_LOW = 1;
@@ -246,16 +259,6 @@ public class MobCheckPlugin extends Plugin
 		public final NPC sourceNpc;
 		public final boolean isManticoreCombo;
 		public final int threatWeight;
-
-		public AttackState(int ticks, PrayerStyle prayerStyle, String npcName)
-		{
-			this(ticks, ticks, prayerStyle, npcName, null, false, THREAT_MEDIUM);
-		}
-
-		public AttackState(int ticks, int initialTicks, PrayerStyle prayerStyle, String npcName, NPC sourceNpc, boolean isManticoreCombo)
-		{
-			this(ticks, initialTicks, prayerStyle, npcName, sourceNpc, isManticoreCombo, THREAT_MEDIUM);
-		}
 
 		public AttackState(int ticks, int initialTicks, PrayerStyle prayerStyle, String npcName, NPC sourceNpc, boolean isManticoreCombo, int threatWeight)
 		{
@@ -282,11 +285,6 @@ public class MobCheckPlugin extends Plugin
 		private final PrayerStyle prayerStyle;
 		private final String name;
 		private final int threatWeight;
-
-		public ProjectileInfo(PrayerStyle prayerStyle, String name)
-		{
-			this(prayerStyle, name, THREAT_CRITICAL);
-		}
 
 		public ProjectileInfo(PrayerStyle prayerStyle, String name, int threatWeight)
 		{
@@ -367,12 +365,11 @@ public class MobCheckPlugin extends Plugin
 	// #1: Cached attack list — rebuilt once per game tick
 	private volatile List<AttackState> cachedAttacks = Collections.emptyList();
 
-	// #2: Tracks the initial tick count for each projectile (keyed by identity hash)
-	private final Map<Integer, Integer> projectileInitialTicks = new HashMap<>();
+	// #2: Tracks the initial tick count for each projectile (keyed by Projectile reference identity)
+	private final Map<Projectile, Integer> projectileInitialTicks = new IdentityHashMap<>();
 
-	// Reusable set buffers for per-tick projectile processing to avoid heap allocations
-	private final Set<Projectile> seenProjectiles = new HashSet<>();
-	private final Set<Integer> aliveProjectileHashes = new HashSet<>();
+	// Reusable identity-set buffer for per-tick projectile deduplication and cache pruning
+	private final Set<Projectile> seenProjectiles = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	// Comprehensive projectile mappings: projectile ID -> ProjectileInfo(PrayerStyle, NPC name, threatWeight)
 	private static final Map<Integer, ProjectileInfo> PROJECTILE_INFO = Map.ofEntries(
@@ -482,7 +479,6 @@ public class MobCheckPlugin extends Plugin
 		npcAnimationAttacks.clear();
 		projectileInitialTicks.clear();
 		seenProjectiles.clear();
-		aliveProjectileHashes.clear();
 		cachedAttacks = Collections.emptyList();
 		lastPriorityPrayer = null;
 		overlayManager.add(overlay);
@@ -498,7 +494,6 @@ public class MobCheckPlugin extends Plugin
 		npcAnimationAttacks.clear();
 		projectileInitialTicks.clear();
 		seenProjectiles.clear();
-		aliveProjectileHashes.clear();
 		cachedAttacks = Collections.emptyList();
 		lastPriorityPrayer = null;
 		overlayManager.remove(overlay);
@@ -561,7 +556,6 @@ public class MobCheckPlugin extends Plugin
 			npcAnimationAttacks.clear();
 			projectileInitialTicks.clear();
 			seenProjectiles.clear();
-			aliveProjectileHashes.clear();
 			cachedAttacks = Collections.emptyList();
 			lastPriorityPrayer = null;
 		}
@@ -616,26 +610,7 @@ public class MobCheckPlugin extends Plugin
 		{
 			return;
 		}
-
-		int soundId;
-		switch (style)
-		{
-			case MAGIC:
-				soundId = config.magicSoundId();
-				break;
-			case RANGE:
-				soundId = config.rangeSoundId();
-				break;
-			case MELEE:
-				soundId = config.meleeSoundId();
-				break;
-			default:
-				// Unreachable — PrayerStyle only has MAGIC, RANGE, MELEE
-				soundId = config.magicSoundId();
-				break;
-		}
-
-		client.playSoundEffect(soundId);
+		client.playSoundEffect(style.getSoundId(config));
 	}
 
 	@SuppressWarnings("deprecation")
@@ -750,11 +725,8 @@ public class MobCheckPlugin extends Plugin
 		List<AttackState> attacks = new ArrayList<>();
 		Player localPlayer = client.getLocalPlayer();
 
-		// #5: Track seen projectiles for deduplication within this tick (reusing buffer)
+		// #5: Track seen projectiles for deduplication and initialTicks cache pruning (reusing buffer)
 		seenProjectiles.clear();
-
-		// #2: Track which projectile identity hashes are still alive to prune stale entries (reusing buffer)
-		aliveProjectileHashes.clear();
 
 		// Cache region checks once per tick to avoid redundant calls per projectile
 		int[] mapRegions = getPlayerMapRegions();
@@ -811,9 +783,7 @@ public class MobCheckPlugin extends Plugin
 						}
 
 						// #2: Cache initialTicks on first sight of this projectile
-						int projHash = System.identityHashCode(projectile);
-						aliveProjectileHashes.add(projHash);
-						int initialTicks = projectileInitialTicks.computeIfAbsent(projHash, k -> ticksRemaining);
+						int initialTicks = projectileInitialTicks.computeIfAbsent(projectile, k -> ticksRemaining);
 
 						boolean isManticore = (id == ProjectileID.MANTICORE_MAGIC || id == ProjectileID.MANTICORE_RANGE || id == ProjectileID.MANTICORE_MELEE);
 						attacks.add(new AttackState(
@@ -831,7 +801,7 @@ public class MobCheckPlugin extends Plugin
 		}
 
 		// #2: Prune stale entries from the initialTicks cache
-		projectileInitialTicks.keySet().retainAll(aliveProjectileHashes);
+		projectileInitialTicks.keySet().retainAll(seenProjectiles);
 
 		// Gather active animation-tracked threats (skip dead NPCs)
 		for (AttackState animAttack : npcAnimationAttacks.values())

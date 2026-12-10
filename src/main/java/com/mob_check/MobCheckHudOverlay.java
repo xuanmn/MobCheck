@@ -84,7 +84,7 @@ public class MobCheckHudOverlay extends Overlay
 			// 2. Render immediate priority attack above player's head
 			if (config.showOverhead())
 			{
-				BufferedImage sprite = getPrayerSprite(priority.prayerStyle);
+				BufferedImage sprite = MobCheckPlugin.PrayerStyle.getSprite(spriteManager, priority.prayerStyle);
 				if (sprite != null)
 				{
 					renderAbovePlayer(graphics, sprite, priority, isProtected, isUrgent);
@@ -152,15 +152,6 @@ public class MobCheckHudOverlay extends Overlay
 			graphics.setColor(textColor);
 			graphics.drawString(tickText, textX, textY);
 		}
-	}
-
-	private BufferedImage getPrayerSprite(MobCheckPlugin.PrayerStyle style)
-	{
-		if (style == null)
-		{
-			return null;
-		}
-		return spriteManager.getSprite(style.getSpriteId(), 0);
 	}
 }
 

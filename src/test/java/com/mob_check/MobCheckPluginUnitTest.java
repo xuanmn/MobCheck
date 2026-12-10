@@ -1247,9 +1247,10 @@ public class MobCheckPluginUnitTest
 	@Test
 	public void testProjectileInfoGetters()
 	{
-		MobCheckPlugin.ProjectileInfo info = new MobCheckPlugin.ProjectileInfo(MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil");
+		MobCheckPlugin.ProjectileInfo info = new MobCheckPlugin.ProjectileInfo(MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil", MobCheckPlugin.THREAT_HIGH);
 		assertEquals(MobCheckPlugin.PrayerStyle.RANGE, info.getPrayerStyle());
 		assertEquals("Jal-Xil", info.getName());
+		assertEquals(MobCheckPlugin.THREAT_HIGH, info.getThreatWeight());
 	}
 
 	@Test

@@ -81,6 +81,11 @@ public class MobCheckWorldOverlayTest
 		assertNull(worldOverlay.render(graphics));
 	}
 
+	private static MobCheckPlugin.AttackState npcAttack(int ticks, MobCheckPlugin.PrayerStyle style, String npcName, NPC npc, boolean isManticore)
+	{
+		return new MobCheckPlugin.AttackState(ticks, ticks, style, npcName, npc, isManticore, MobCheckPlugin.THREAT_MEDIUM);
+	}
+
 	@Test
 	public void testRenderAttackingNpcHullAndTickText()
 	{
@@ -94,14 +99,7 @@ public class MobCheckWorldOverlayTest
 		when(npc.getConvexHull()).thenReturn(hull);
 		when(npc.getCanvasTextLocation(any(), anyString(), anyInt())).thenReturn(new Point(100, 80));
 
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(
-			3,
-			3,
-			MobCheckPlugin.PrayerStyle.MAGIC,
-			"Jal-Zek",
-			npc,
-			false
-		);
+		MobCheckPlugin.AttackState attack = npcAttack(3, MobCheckPlugin.PrayerStyle.MAGIC, "Jal-Zek", npc, false);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(attack));
 
 		worldOverlay.render(graphics);
@@ -127,14 +125,7 @@ public class MobCheckWorldOverlayTest
 		when(deadNpc.getIndex()).thenReturn(99);
 		when(deadNpc.isDead()).thenReturn(true);
 
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(
-			1,
-			1,
-			MobCheckPlugin.PrayerStyle.RANGE,
-			"Jal-Xil",
-			deadNpc,
-			false
-		);
+		MobCheckPlugin.AttackState attack = npcAttack(1, MobCheckPlugin.PrayerStyle.RANGE, "Jal-Xil", deadNpc, false);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(attack));
 
 		worldOverlay.render(graphics);
@@ -155,8 +146,8 @@ public class MobCheckWorldOverlayTest
 		when(npc.getConvexHull()).thenReturn(hull);
 
 		// Two simultaneous attacks from same NPC (e.g. Manticore rapid sequence)
-		MobCheckPlugin.AttackState attack1 = new MobCheckPlugin.AttackState(1, 1, MobCheckPlugin.PrayerStyle.MAGIC, "Manticore", npc, true);
-		MobCheckPlugin.AttackState attack2 = new MobCheckPlugin.AttackState(2, 2, MobCheckPlugin.PrayerStyle.RANGE, "Manticore", npc, true);
+		MobCheckPlugin.AttackState attack1 = npcAttack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Manticore", npc, true);
+		MobCheckPlugin.AttackState attack2 = npcAttack(2, MobCheckPlugin.PrayerStyle.RANGE, "Manticore", npc, true);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(attack1, attack2));
 
 		worldOverlay.render(graphics);
@@ -185,7 +176,7 @@ public class MobCheckWorldOverlayTest
 		when(transformed.getSize()).thenReturn(3);
 		when(npc.getTransformedComposition()).thenReturn(transformed);
 
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(1, 1, MobCheckPlugin.PrayerStyle.MAGIC, "Phantom Muspah", npc, false);
+		MobCheckPlugin.AttackState attack = npcAttack(1, MobCheckPlugin.PrayerStyle.MAGIC, "Phantom Muspah", npc, false);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(attack));
 
 		worldOverlay.render(graphics);
@@ -214,7 +205,7 @@ public class MobCheckWorldOverlayTest
 		when(comp.getSize()).thenReturn(5);
 		when(npc.getComposition()).thenReturn(comp);
 
-		MobCheckPlugin.AttackState attack = new MobCheckPlugin.AttackState(2, 2, MobCheckPlugin.PrayerStyle.MAGIC, "JalTok-Jad", npc, false);
+		MobCheckPlugin.AttackState attack = npcAttack(2, MobCheckPlugin.PrayerStyle.MAGIC, "JalTok-Jad", npc, false);
 		when(plugin.getActiveAttacks()).thenReturn(List.of(attack));
 
 		worldOverlay.render(graphics);
