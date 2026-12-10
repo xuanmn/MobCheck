@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.ToIntFunction;
 
 import javax.inject.Inject;
 
@@ -175,9 +174,9 @@ public class MobCheckPlugin extends Plugin
 
 	public enum PrayerStyle
 	{
-		MAGIC("Pray Magic", Prayer.PROTECT_FROM_MAGIC, SpriteID.Prayeron.PROTECT_FROM_MAGIC, InterfaceID.Prayerbook.PRAYER17, new Color(0, 200, 255), new Color(0, 200, 255, 35), new Color(0, 200, 255, 25), MobCheckConfig::magicSoundId),
-		RANGE("Pray Range", Prayer.PROTECT_FROM_MISSILES, SpriteID.Prayeron.PROTECT_FROM_MISSILES, InterfaceID.Prayerbook.PRAYER18, new Color(0, 255, 100), new Color(0, 255, 100, 35), new Color(0, 255, 100, 25), MobCheckConfig::rangeSoundId),
-		MELEE("Pray Melee", Prayer.PROTECT_FROM_MELEE, SpriteID.Prayeron.PROTECT_FROM_MELEE, InterfaceID.Prayerbook.PRAYER19, new Color(255, 110, 0), new Color(255, 110, 0, 35), new Color(255, 110, 0, 25), MobCheckConfig::meleeSoundId);
+		MAGIC("Pray Magic", Prayer.PROTECT_FROM_MAGIC, SpriteID.Prayeron.PROTECT_FROM_MAGIC, InterfaceID.Prayerbook.PRAYER17, new Color(0, 200, 255), new Color(0, 200, 255, 35), new Color(0, 200, 255, 25)),
+		RANGE("Pray Range", Prayer.PROTECT_FROM_MISSILES, SpriteID.Prayeron.PROTECT_FROM_MISSILES, InterfaceID.Prayerbook.PRAYER18, new Color(0, 255, 100), new Color(0, 255, 100, 35), new Color(0, 255, 100, 25)),
+		MELEE("Pray Melee", Prayer.PROTECT_FROM_MELEE, SpriteID.Prayeron.PROTECT_FROM_MELEE, InterfaceID.Prayerbook.PRAYER19, new Color(255, 110, 0), new Color(255, 110, 0, 35), new Color(255, 110, 0, 25));
 
 		private final String displayName;
 		private final Prayer prayer;
@@ -186,9 +185,8 @@ public class MobCheckPlugin extends Plugin
 		private final Color color;
 		private final Color tileFillColor;
 		private final Color hullFillColor;
-		private final ToIntFunction<MobCheckConfig> soundIdExtractor;
 
-		PrayerStyle(String displayName, Prayer prayer, int spriteId, int componentId, Color color, Color tileFillColor, Color hullFillColor, ToIntFunction<MobCheckConfig> soundIdExtractor)
+		PrayerStyle(String displayName, Prayer prayer, int spriteId, int componentId, Color color, Color tileFillColor, Color hullFillColor)
 		{
 			this.displayName = displayName;
 			this.prayer = prayer;
@@ -197,7 +195,6 @@ public class MobCheckPlugin extends Plugin
 			this.color = color;
 			this.tileFillColor = tileFillColor;
 			this.hullFillColor = hullFillColor;
-			this.soundIdExtractor = soundIdExtractor;
 		}
 
 		public String getDisplayName()
@@ -232,7 +229,20 @@ public class MobCheckPlugin extends Plugin
 
 		public int getSoundId(MobCheckConfig config)
 		{
-			return soundIdExtractor.applyAsInt(config);
+			if (config == null)
+			{
+				return 0;
+			}
+			switch (this)
+			{
+				case RANGE:
+					return config.rangeSoundId();
+				case MELEE:
+					return config.meleeSoundId();
+				case MAGIC:
+				default:
+					return config.magicSoundId();
+			}
 		}
 
 		public static BufferedImage getSprite(SpriteManager spriteManager, PrayerStyle style)
